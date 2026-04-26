@@ -10,13 +10,11 @@ class AgendaController extends Controller
 {
     public function index(Request $request)
     {
-        // cek user login
         $user = Auth::user();
         if(!$user) {
             return redirect('/login');
         }
         
-        // kalo buakn admin pindah halaman
         if($user->role != 'admin') {
             return view('index');
         }
@@ -27,13 +25,11 @@ class AgendaController extends Controller
     }
 
     public function store(Request $request) {
-        // cek user login
         $user = Auth::user();
         if(!$user){
             return view('login');
         }
 
-        // kalo buakn admin pindah halaman
         if($user->role != 'admin') {
             return view('index');
         }
@@ -53,17 +49,15 @@ class AgendaController extends Controller
 
     public function destroy(Request $request, $agenda_id)
     {
-        // cek user login
         $user = Auth::user();
         if(!$user) {
             return redirect('/login');
         }
         
-        // kalo buakn admin pindah halaman
         if($user->role != 'admin') {
             return view('index');
         }
-        
+
         $agenda = Agenda::findOrFail($agenda_id);
 
         $agenda->delete();

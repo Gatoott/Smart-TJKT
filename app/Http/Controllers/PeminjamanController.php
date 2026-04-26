@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Peminjaman;
+use App\Models\Siswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -10,13 +11,11 @@ class PeminjamanController extends Controller
 {
     public function index(Request $request)
     {
-        // cek user login
         $user = Auth::user();
         if(!$user) {
             return redirect('/login');
         }
         
-        // kalo buakn admin pindah halaman
         if($user->role != 'admin') {
             return view('index');
         }
@@ -27,13 +26,11 @@ class PeminjamanController extends Controller
     }
 
     public function store(Request $request) {
-        // cek user login
         $user = Auth::user();
         if(!$user){
             return view('login');
         }
 
-        // kalo buakn admin pindah halaman
         if($user->role != 'admin') {
             return view('index');
         }
@@ -46,34 +43,61 @@ class PeminjamanController extends Controller
             'tanggal' => 'required',
         ]);
 
-        $peminjaman = Peminjaman::create([
-            'nama_peminjam' => $request->nama_peminjama,
-            'kelas' => $request->kelas,,
+        $siswa = Siswa::firstOrCreate([
+            'nama' => $request->nama_peminjam,
+            'kelas' => $request->kelas,
             'jurusan' => $request->jurusan,
-            'alat' => $request->alat,
-            'tanggal' => $request->tanggal,
         ]);
 
-        return redirect('/')->with('berhasi', 'berhasil membuat agenda');
+        $telat = Peminjaman::where('siswa_id', $siswa->id)
+            ->where('status', 'Dipinjam')
+            ->whereDate('tanggal_kembali', '<', now())
+            ->exists();
+
+        if ($telat) {
+            $siswa->update([
+                'status' => 'kadaluarsa'
+            ]);
+
+            return back()->with('error', 'Siswa ini belum mengembalikan alat');
+        }
+
+        if ($siswa->status == 'kadaluarsa') {
+            return back()->with('error', 'Siswa sedang kadaluarsa. Tidak bisa meminjam sebelum dikonfirmasi admin.');
+        }
+
+        $cari = Peminjaman::where([['siswa_id', $siswa->id], ['status', 'Dipinjam']])->count();
+
+        if($cari >= 2) {
+            return back()->with('error', 'Siswa ini sudah mencapai batas peminjaman');
+        }
+        
+        Peminjaman::create([
+            'siswa_id' => $siswa->id,
+            'alat' => $request->alat,
+            'tanggal_pinjam' => $request->tanggal_pinjam,
+            'tanggal_kembali' => $request->tanggal_kembali,
+            'status' => 'Dipinjam'
+        ]);
+
+        return redirect('/')->with('berhasil', 'Berhasil membuat peminjaman');
     }
 
-    public function destroy(Request $request, $prminaman_id)
+    public function destroy($peminjaman_id)
     {
-        // cek user login
         $user = Auth::user();
         if(!$user) {
             return redirect('/login');
         }
         
-        // kalo buakn admin pindah halaman
         if($user->role != 'admin') {
             return view('index');
         }
         
-        $peminjaman = Peminjaman::findOrFail($prminaman_id);
+        $peminjaman = Peminjaman::findOrFail($peminjaman_id);
 
         $peminjaman->delete();
 
-        return redirect()->back()->with('berhasil', 'Berhasil menghapus polling');
+        return redirect()->back()->with('berhasil', 'Berhasil menghapus peminjaman');
     }
 }

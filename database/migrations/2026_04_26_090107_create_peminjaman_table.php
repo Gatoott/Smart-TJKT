@@ -13,11 +13,10 @@ return new class extends Migration
     {
         Schema::create('peminjaman', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_peminjam');
-            $table->integer('kelas');
-            $table->string('jurusan');
+            $table->foreignId('siswa_id')->constrained('siswa', 'id')->onDelete('cascade');
             $table->string('alat');
             $table->date('tanggal_pinjam');
+            $table->date('tanggal_kembali');
             $table->string('status');
             $table->timestamps();
         });
