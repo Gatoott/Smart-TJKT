@@ -3,40 +3,51 @@
     <title>Login</title>
     <link rel="stylesheet" href="{{ asset('css/index.css') }}">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<div class="main">
-
-    <!-- KIRI -->
+<div class="container">
     <div class="left">
-        <h1>SMART TJKT</h1>
         <img src="{{ asset('image/logo-nobg.png') }}" alt="logo">
+        <p>SMART TJKT</p>
     </div>
 
-    <!-- KANAN -->
-    <div class="wrapper">
-        <form action="">
-            <h1>Login</h1>
+    <div class="right">
+        <h2>Login</h2>
 
+        <form>
             <div class="input-box">
                 <input type="text" required>
                 <label>Username</label>
                 <i class='bx bxs-user'></i>
             </div>
 
-            <div class="input-box">
-                <input type="password" required>
+            <div class="input-box password-box">
+                <input type="password" id="password" required>
                 <label>Password</label>
-                <i class='bx bxs-lock-alt'></i>
+                <i class='bx bx-show' id="togglePassword"></i>
             </div>
 
             <button type="submit" class="btn">Login</button>
         </form>
     </div>
-
 </div>
+
+<script>
+const toggle = document.getElementById("togglePassword");
+const password = document.getElementById("password");
+
+toggle.onclick = function () {
+    if (password.type === "password") {
+        password.type = "text";
+        this.classList.replace("bx-show", "bx-hide");
+    } else {
+        password.type = "password";
+        this.classList.replace("bx-hide", "bx-show");
+    }
+}
+</script>
 
 </body>
 </html>
