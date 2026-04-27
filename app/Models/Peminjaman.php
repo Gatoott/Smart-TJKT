@@ -18,6 +18,8 @@ class Peminjaman extends Model
         'tanggal',
     ];
 
+    protected $table = "peminjaman";
+
     public function siswa()
     {
         return $this->belongsTo(Siswa::class);

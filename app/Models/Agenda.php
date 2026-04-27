@@ -11,7 +11,8 @@ class Agenda extends Model
     use HasFactory, Notifiable;
     
     protected $fillable = [
-        'username',
-        'password',
+        'nama_agenda',
+        'tanggal',
+        'keterangan',
     ];
 }

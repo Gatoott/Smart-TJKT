@@ -39,12 +39,13 @@ class AgendaController extends Controller
             'tanggal' => 'required'
         ]);
 
-        $agenda = Agenda::create([
+         Agenda::create([
             'nama_agenda' => $request->nama_agenda,
-            'tanggal' => $request->tanggal
+            'tanggal' => $request->tanggal,
+            'keterangan' => $request->keterangan
         ]);
 
-        return redirect('/')->with('berhasi', 'berhasil membuat agenda');
+        return back()->with('berhasi', 'berhasil membuat agenda');
     }
 
     public function destroy(Request $request, $agenda_id)

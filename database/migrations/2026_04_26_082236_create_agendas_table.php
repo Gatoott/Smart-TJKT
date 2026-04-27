@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nama_agenda');
             $table->date('tanggal');
+            $table->string('keterangan')->nullable();
             $table->timestamps();
         });
     }

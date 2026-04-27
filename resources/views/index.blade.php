@@ -16,15 +16,16 @@
     <div class="right">
         <h2>Login</h2>
 
-        <form>
+        <form action="/login" method="post">
+            @csrf
             <div class="input-box">
-                <input type="text" required>
+                <input type="text" required name="username">
                 <label>Username</label>
                 <i class='bx bxs-user'></i>
             </div>
 
             <div class="input-box password-box">
-                <input type="password" id="password" required>
+                <input type="password" id="password" required name="password">
                 <label>Password</label>
                 <i class='bx bx-show' id="togglePassword"></i>
             </div>

@@ -166,9 +166,15 @@
   }
   .nav-badge.danger { background: rgba(248,113,113,0.2); color: #fca5a5; }
 
+  .sidebar-footer button{
+    background-color: transparent;
+    border: none;
+  }
+
   .sidebar-footer {
     padding: 12px 12px 16px;
     border-top: 1px solid var(--border);
+    align-items: center;
   }
   .sidebar-footer .nav-item { margin-bottom: 0; }
 
@@ -554,3 +560,10 @@
   .empty-state { text-align: center; padding: 40px 20px; color: var(--text-3); }
   .empty-state i { font-size: 36px; margin-bottom: 10px; display: block; opacity: 0.4; }
   .empty-state p { font-size: 13px; }
+
+  .aksi {
+    display: flex;
+    align-self: center;
+    gap: 15px;
+    font-size: 1rem;
+  }

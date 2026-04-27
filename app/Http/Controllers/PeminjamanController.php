@@ -40,7 +40,8 @@ class PeminjamanController extends Controller
             'kelas' => 'required|numeric',
             'jurusan' => 'required',
             'alat' => 'required',
-            'tanggal' => 'required',
+            'tanggal_pinjam' => 'required',
+            'tanggal_kembali' => 'required',
         ]);
 
         $siswa = Siswa::firstOrCreate([
