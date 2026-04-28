@@ -8,21 +8,21 @@ use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
-    public function regis(Request $request) {
-        $request->validate([
-            'username' => 'required',
-            'password' => 'required|confirmed'
-        ]);
+    // public function regis(Request $request) {
+    //     $request->validate([
+    //         'username' => 'required',
+    //         'password' => 'required|confirmed'
+    //     ]);
 
-        $user = User::create([
-            'username' => $request->username,
-            'password' => $request->password
-        ]);
+    //     $user = User::create([
+    //         'username' => $request->username,
+    //         'password' => $request->password
+    //     ]);
 
-        Auth::login($user);
+    //     Auth::login($user);
 
-        return redirect('/')->with('berhasil', 'Berhasil register');
-    }
+    //     return redirect('/')->with('berhasil', 'Berhasil register');
+    // }
 
     public function login(Request $request) {
         $validated = $request->validate([
@@ -31,9 +31,19 @@ class UserController extends Controller
         ]);
 
         if(Auth::attempt($validated)) {
-            return redirect('/')->with('Berhasil login');
+            return redirect('/dashboard')->with('Berhasil login');
         }
 
         return back()->with('error', 'username atau password salah!')->withInput();
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');
     }
 }

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('peminjaman', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('siswa_id')->constrained('siswa', 'id')->onDelete('cascade');
+            $table->foreignId('siswa_id')->constrained('siswas', 'id')->onDelete('cascade');
             $table->string('alat');
             $table->date('tanggal_pinjam');
             $table->date('tanggal_kembali');

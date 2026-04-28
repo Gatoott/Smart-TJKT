@@ -15,4 +15,7 @@ class Pengumuman extends Model
         'isi_pengumuman',
         'tanggal',
     ];
+
+    protected $table = "pengumuman";
+
 }

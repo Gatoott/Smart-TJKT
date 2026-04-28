@@ -37,16 +37,18 @@ class PeminjamanController extends Controller
         
         $request->validate([
             'nama_peminjam' => 'required',
-            'kelas' => 'required|numeric',
+            'kelas' => 'required',
             'jurusan' => 'required',
             'alat' => 'required',
-            'tanggal' => 'required',
+            'tanggal_pinjam' => 'required',
+            'tanggal_kembali' => 'required',
         ]);
 
         $siswa = Siswa::firstOrCreate([
-            'nama' => $request->nama_peminjam,
+            'nama_siswa' => $request->nama_peminjam,
             'kelas' => $request->kelas,
             'jurusan' => $request->jurusan,
+            'status' => 'aktif'
         ]);
 
         $telat = Peminjaman::where('siswa_id', $siswa->id)
@@ -56,7 +58,7 @@ class PeminjamanController extends Controller
 
         if ($telat) {
             $siswa->update([
-                'status' => 'kadaluarsa'
+                'status' => 'Telat'
             ]);
 
             return back()->with('error', 'Siswa ini belum mengembalikan alat');
@@ -80,7 +82,7 @@ class PeminjamanController extends Controller
             'status' => 'Dipinjam'
         ]);
 
-        return redirect('/')->with('berhasil', 'Berhasil membuat peminjaman');
+        return back()->with('berhasil', 'Berhasil membuat peminjaman');
     }
 
     public function destroy($peminjaman_id)
