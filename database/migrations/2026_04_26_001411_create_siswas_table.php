@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('siswas', function (Blueprint $table) {
             $table->id();
             $table->string('nama_siswa');
-            $table->integer('kelas');
+            $table->string('kelas');
             $table->string('jurusan');
             $table->enum('status', ['aktif', 'kadaluwarsa']);
             $table->timestamps();

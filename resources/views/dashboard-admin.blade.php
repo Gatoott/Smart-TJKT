@@ -10,6 +10,16 @@
 </head>
 <body>
 
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <aside class="sidebar">
   <div class="brand">
     <div class="brand-logo"><i class='bx bx-layer'></i></div>
@@ -384,9 +394,11 @@
           <div class="page-title">Peminjaman Alat</div>
           <div class="page-sub">Manajemen peminjaman peralatan sekolah</div>
         </div>
-        <button class="btn-primary"><i class='bx bx-plus'></i> Tambah Peminjaman</button>
+        <button class="btn-primary" type="button"><i class='bx bx-plus'></i> Tambah Peminjaman</button>
       </div>
-      <div class="form-card">
+
+      <form action="/peminjaman" method="post" class="form-card">
+        @csrf
         <div class="card-title" style="margin-bottom:16px">Form Peminjaman</div>
         <div class="form-grid">
           <div class="form-group"><label class="form-label">Nama Peminjam</label><input name="nama_peminjam" class="form-input" type="text" placeholder="Nama lengkap..."></div>
@@ -402,14 +414,56 @@
           <div class="form-group"><label class="form-label">Tanggal Pinjam</label><input name="tanggal_pinjam" class="form-input" type="date"></div>
           <div class="form-group"><label class="form-label">Tanggal Kembali</label><input name="tanggal_kembali" class="form-input" type="date"></div>
         </div>
-        <div style="margin-top:14px"><button class="btn-primary"><i class='bx bx-check'></i> Pinjam</button></div>
-      </div>
+        <div style="margin-top:14px"><button type="submit" class="btn-primary"><i class='bx bx-check'></i> Pinjam</button></div>
+      </form>
+
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Jurusan</th><th>Alat</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
-          <tbody><tr><td colspan="8"><div class="empty-state"><i class='bx bx-inbox'></i><p>Belum ada data peminjaman</p></div></td></tr></tbody>
+          <thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Jurusan</th><th>Alat</th><th>Tanggal Pinjam</th><th>Tanggal Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            @forelse ($peminjamans as $peminjaman)
+              <tr>
+                <td>{{ $loop->iteration }}</td>
+                <td>{{ $peminjaman->siswa->nama_siswa }}</td>
+                <td>{{ $peminjaman->siswa->kelas }}</td>
+                <td>{{ $peminjaman->siswa->jurusan }}</td>
+                <td>{{ $peminjaman->alat }}</td>
+                <td>{{ $peminjaman->tanggal_pinjam }}</td>
+                <td>{{ $peminjaman->tanggal_kembali }}</td>
+                <td>
+                    <span class="status-badge
+                        @if($peminjaman->status == 'Dipinjam') status-dipinjam
+                        @elseif($peminjaman->status == 'Dikembalikan') status-dikembalikan
+                        @elseif($peminjaman->status == 'Telat') status-telat
+                        @endif">
+                        {{ $peminjaman->status }}
+                    </span>
+                </td>
+                <td>
+                  <div class="aksi">
+                      <form action="">
+                        <button class="btn-primary">
+                          <i class='bx bx-edit'></i><span> Edit</span>
+                        </button>
+                      </form>
+                      <form action="{{ route('peminjaman_delete', $peminjaman->id) }}" method="post">
+                        @csrf
+                        <button type="submit" class="btn-primary" style="background-color: red;">
+                          <i class='bx bx-trash'><span> Hapus</span></i>
+                        </button>
+                      </form>
+                    </div>
+                </td>
+              </tr>
+              @empty
+                <tr>
+                  <td colspan="9"><div class="empty-state"><i class='bx bx-inbox'></i><p>Belum ada data peminjaman</p></div></td>
+                </tr>  
+              @endforelse
+          </tbody>
         </table>
       </div>
+
     </div>
 
     <div class="page" id="page-peta">

@@ -12,8 +12,9 @@ class Siswa extends Model
     
     protected $fillable = [
         'nama_siswa',
-        'isi_pengumuman',
-        'tanggal',
+        'kelas',
+        'jurusan',
+        'status'
     ];
 
     public function peminjaman()

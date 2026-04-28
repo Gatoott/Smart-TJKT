@@ -11,11 +11,14 @@ class Peminjaman extends Model
     use HasFactory, Notifiable;
     
     protected $fillable = [
+        'siswa_id',
         'nama_peminjam',
         'kelas',
         'jurusan',
         'alat',
-        'tanggal',
+        'status',
+        'tanggal_pinjam',
+        'tanggal_kembali',
     ];
 
     protected $table = "peminjaman";

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -27,3 +28,6 @@ Route::post('/agenda/delete/{agenda_id}', [AgendaController::class, 'destroy'])-
 
 Route::post('/pengumuman', [PengumumanController::class, 'store']);
 Route::post('/pengumuman/delete/{agenda_id}', [PengumumanController::class, 'destroy'])->name('pengumuman_delete');
+
+Route::post('/peminjaman', [PeminjamanController::class, 'store']);
+Route::post('/peminjaman/delete/{agenda_id}', [PeminjamanController::class, 'destroy'])->name('peminjaman_delete');

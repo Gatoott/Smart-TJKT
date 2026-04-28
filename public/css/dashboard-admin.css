@@ -567,3 +567,32 @@
     gap: 15px;
     font-size: 1rem;
   }
+
+  .status-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 100px;
+    letter-spacing: 0.3px;
+}
+
+.status-dipinjam {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+}
+
+.status-dikembalikan {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+.status-telat{
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fca5a5;
+}
