@@ -88,8 +88,39 @@
         <div class="topbar-breadcrumb">Smart School / <span id="topbar-crumb">Dashboard</span></div>
       </div>
       <div class="topbar-right">
-        <div id="topbar-date" class="topbar-date"></div>
+  <div class="topbar-date" id="topbar-date">--</div>
+
+  <div class="topbar-btn" id="btn-bell-siswa" style="position: relative; cursor: pointer;">
+    <i class='bx bx-bell' style="font-size: 20px;"></i>
+    @if(($notifikasis ?? collect())->count() > 0)
+        <div class="topbar-notif"></div>
+    @endif
+
+      <div id="history-dropdown" style="display: none; position: absolute; top: 45px; right: 0; background: #1e1e2f; border: 1px solid var(--border); width: 320px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); padding: 12px; z-index: 9999; text-align: left;">      <div style="font-size: 12px; font-weight: bold; padding-bottom: 8px; border-bottom: 1px solid var(--border); color: var(--text-2); display: flex; justify-content: space-between;">
+         <span>Pemberitahuan & Riwayat Akun</span>
+         <span style="color: var(--accent); font-size: 10px;">{{ ($notifikasis ?? collect())->count() }} Log</span>
       </div>
+          <ul style="list-style: none; padding: 0; margin: 8px 0 0 0; font-size: 11.5px; display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto;">
+            @forelse($notifikasis ?? [] as $notif)
+                    <li style="border-bottom: 1px solid rgba(255,255,255,0.02); padding-bottom: 6px; line-height: 1.4; padding: 8px; border-radius: 6px; background: {{ $notif->tipe == 'peringatan' ? 'rgba(239, 68, 68, 0.05)' : 'rgba(59, 130, 246, 0.05)' }}">
+                    <span style="font-weight: bold; display: block; margin-bottom: 2px; color: {{ $notif->tipe == 'peringatan' ? '#ef4444' : '#3b82f6' }}">
+                        <i class='bx {{ $notif->tipe == 'peringatan' ? 'bx-error' : 'bx-info-circle' }}'></i> 
+                        {{ strtoupper($notif->tipe) }}
+                    </span>
+                    <span style="color: var(--text-1);">{{ $notif->pesan }}</span>
+                    <div style="font-size: 9px; color: var(--text-3); margin-top: 4px;">{{ $notif->created_at->diffForHumans() }}</div>
+                </li>
+            @empty
+                <li style="color: var(--text-3); text-align: center; padding: 15px;"><i class='bx bx-check-shield' style="font-size: 20px; color: var(--green); display:block; margin-bottom:4px;"></i> Akun bersih dari pelanggaran.</li>
+            @endforelse
+          </ul>
+        </div>
+      </div>
+
+      <div class="topbar-btn" onclick="switchPage('akun')" style="cursor:pointer">
+        <i class='bx bx-user-circle'></i>
+      </div>
+    </div>
     </header>
 
     <div class="content">

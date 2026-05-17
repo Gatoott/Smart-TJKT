@@ -14,9 +14,10 @@ use App\Models\Pengumuman;
 use App\Models\JadwalLab;
 use App\Models\JadwalJumsih;
 
+// 🔥 INI OBATNYA BANG! Tambahin ->name('login') di sini
 Route::get('/', function () {
     return view('index');
-});
+})->name('login');
 
 Route::get('/register', function () {
     return view('register');
@@ -30,11 +31,11 @@ Route::post('/logout', [UserController::class, 'logout']);
 Route::post('/agenda', [AgendaController::class, 'store']);
 Route::post('/agenda/delete/{agenda_id}', [AgendaController::class, 'destroy'])->name('agenda_delete');
 
-// CRUD Pengumuman (Udah dibenerin ID-nya)
+// CRUD Pengumuman 
 Route::post('/pengumuman', [PengumumanController::class, 'store']);
 Route::post('/pengumuman/delete/{id}', [PengumumanController::class, 'destroy'])->name('pengumuman_delete');
 
-// CRUD Peminjaman (Udah dibenerin ID-nya)
+// CRUD Peminjaman 
 Route::post('/peminjaman', [PeminjamanController::class, 'store']);
 Route::post('/peminjaman/delete/{id}', [PeminjamanController::class, 'destroy'])->name('peminjaman_delete');
 Route::post('/peminjaman/kembalikan/{id}', [PeminjamanController::class, 'kembalikan']);
@@ -52,7 +53,7 @@ Route::post('/jadwal-lab/delete/{id}', [DashboardController::class, 'destroyLab'
 Route::post('/jadwal-jumsih', [DashboardController::class, 'storeJumsih']);
 Route::post('/jadwal-jumsih/delete/{id}', [DashboardController::class, 'destroyJumsih']);
 
-// ─── RUTE DASHBOARD ADMIN (DIPERBAIKI) ───
+// ─── RUTE DASHBOARD ADMIN (DIPERBAIKI BIAR GRAFIK & LONCENG NYALA) ───
 Route::get('/dashboard-admin', function () {
     if (auth()->user()->role != 'admin') {
         return redirect('/dashboard-siswa');
@@ -63,13 +64,15 @@ Route::get('/dashboard-admin', function () {
         'pengumumans' => Pengumuman::all(),
         'jadwal_labs' => JadwalLab::all(),
         'jadwal_jumsihs' => JadwalJumsih::all(),
-        'peminjamans' => Peminjaman::with('user')->latest()->get(),
+        // 🔥 Ini udah dipecah 2 variabel biar tabel & lonceng gak berantem
+        'peminjamansUtama' => Peminjaman::with('user')->whereIn('status', ['Dipinjam', 'Dikembalikan', 'Telat'])->latest()->get(),
+        'peminjamansLog' => Peminjaman::with('user')->latest()->get(),
         'users' => User::all(),
         'dataSiswa' => User::where('role', 'siswa')->get()
     ]);
 })->middleware('auth');
 
-// ─── RUTE DASHBOARD SISWA (DIPERBAIKI) ───
+// ─── RUTE DASHBOARD SISWA ───
 Route::get('/dashboard-siswa', function () {
     if (auth()->user()->role != 'siswa') {
         return redirect('/dashboard-admin');
@@ -83,3 +86,9 @@ Route::get('/dashboard-siswa', function () {
         'peminjamans' => Peminjaman::where('user_id', auth()->id())->latest()->get()
     ]); 
 })->middleware('auth');
+
+Route::get('/export/pdf/peminjaman', [\App\Http\Controllers\DashboardController::class, 'exportPDF']);
+Route::get('/export/excel/peminjaman', [\App\Http\Controllers\DashboardController::class, 'exportExcel']);
+
+Route::post('/register/proses', [UserController::class, 'registerProses']);
+Route::post('/pengguna/approve/{id}', [UserController::class, 'approve']);

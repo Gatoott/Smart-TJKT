@@ -16,7 +16,6 @@ const pages = {
     peminjaman: 'Peminjaman Alat',
     peta: 'Peta Sekolah',
     pengumuman: 'Pengumuman',
-    // INI YANG TADI ILANG BANG:
     akun: 'Kelola Akun',
     pengguna: 'Manajemen Pengguna',
     pengaturan: 'Pengaturan Sistem'
@@ -68,7 +67,6 @@ function goToRoom(xPercent, yPercent) {
     });
 }
 
-// Posisi Peta di tengah saat baru dibuka
 window.addEventListener('load', () => {
     if (wadahPeta) {
         wadahPeta.scrollLeft = (wadahPeta.scrollWidth - wadahPeta.clientWidth) / 2;
@@ -76,7 +74,6 @@ window.addEventListener('load', () => {
     }
 });
 
-// Fungsi Geser manual pake Mouse
 if (wadahPeta) {
     wadahPeta.addEventListener('mousedown', (e) => {
         isDown = true;
@@ -109,19 +106,62 @@ if (wadahPeta) {
     });
 }
 
-// ─── 4. LOGIC MODAL EDIT USER (KUNCIANNYA DI SINI) ───
+// ─── 4. LOGIC MODAL EDIT USER ───
 function editUser(id, name, email, role, status) {
     const modal = document.getElementById('modalEditPengguna');
     const form = document.getElementById('formEditPengguna');
     
     if (modal && form) {
-        modal.style.display = 'flex'; // Munculin modal ke layar
-        form.action = '/pengguna/update/' + id; // Arahin rute ke ID yang bener
+        modal.style.display = 'flex';
+        form.action = '/pengguna/update/' + id;
         
-        // Tembakin datanya ke dalem kolom input
         document.getElementById('edit_name').value = name;
         document.getElementById('edit_email').value = email;
         document.getElementById('edit_role').value = role;
         document.getElementById('edit_status').value = status;
     }
 }
+
+// ─── 5. LOGIC DROPDOWN LONCENG (UDAH DIRESMIKAN DI SINI) ───
+document.addEventListener("DOMContentLoaded", function() {
+    const btnAdmin = document.getElementById('btn-history-admin');
+    const btnSiswa = document.getElementById('btn-bell-siswa');
+    const dropdown = document.getElementById('history-dropdown');
+
+    function toggleDropdown(e) {
+        if (!dropdown) return;
+        e.stopPropagation(); 
+        
+        if (dropdown.style.display === 'none' || dropdown.style.display === '') {
+            dropdown.style.display = 'block';
+        } else {
+            dropdown.style.display = 'none';
+        }
+    }
+
+    // Pasang klik ke tombol Admin (jika terdeteksi)
+    if (btnAdmin) {
+        btnAdmin.addEventListener('click', toggleDropdown);
+    }
+
+    // Pasang klik ke tombol Siswa (jika terdeteksi)
+    if (btnSiswa) {
+        btnSiswa.addEventListener('click', toggleDropdown);
+    }
+
+    // Klik luar otomatis nutup
+    document.addEventListener('click', function() {
+        if (dropdown) dropdown.style.display = 'none';
+    });
+
+    // Cegah nutup kalau diklik dalem rekamannya
+    if (dropdown) {
+        dropdown.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    }
+});
+
+
+
+

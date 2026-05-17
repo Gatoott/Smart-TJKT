@@ -21,7 +21,7 @@ return new class extends Migration
         $table->string('password');
 
         $table->enum('role', ['admin', 'siswa'])->default('siswa'); 
-        $table->enum('status_akun', ['aktif', 'banned'])->default('aktif');
+        $table->enum('status_akun', ['aktif', 'banned', 'pending'])->default('pending');
         
         $table->rememberToken();
         $table->timestamps();

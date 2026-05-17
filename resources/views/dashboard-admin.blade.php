@@ -11,7 +11,7 @@
 <body>
 
 @if ($errors->any())
-    <div id="toast-error" style="position: fixed; top: 24px; right: 24px; background: #ef4444; color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3); z-index: 9999; display: flex; align-items: flex-start; gap: 12px; font-weight: 500; font-size: 14px; max-width: 350px; border: 1px solid #dc2626;">
+    <div id="toast-error" style="position: fixed; bottom: 24px; right: 24px; background: #ef4444; color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3); z-index: 99999; display: flex; align-items: flex-start; gap: 12px; font-weight: 500; font-size: 14px; max-width: 350px; border: 1px solid #dc2626;">
         <i class='bx bx-error-circle' style="font-size: 24px; margin-top: 2px;"></i>
         <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
             @foreach ($errors->all() as $error)
@@ -22,21 +22,21 @@
     <script>
         setTimeout(() => {
             const toastErr = document.getElementById('toast-error');
-            if(toastErr) { toastErr.style.transition = 'opacity 0.5s'; toastErr.style.opacity = '0'; setTimeout(() => toastErr.remove(), 500); }
-        }, 5000); // Ngilang otomatis setelah 5 detik
+            if(toastErr) { toastErr.style.transition = 'opacity 0.5s, transform 0.5s'; toastErr.style.opacity = '0'; toastErr.style.transform = 'translateY(20px)'; setTimeout(() => toastErr.remove(), 500); }
+        }, 5000);
     </script>
 @endif
 
 @if (session('success'))
-    <div id="toast-success" style="position: fixed; top: 24px; right: 24px; background: #10b981; color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3); z-index: 9999; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px; border: 1px solid #059669;">
+    <div id="toast-success" style="position: fixed; bottom: 24px; right: 24px; background: #10b981; color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3); z-index: 99999; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px; border: 1px solid #059669;">
         <i class='bx bx-check-circle' style="font-size: 24px;"></i>
         <span>{{ session('success') }}</span>
     </div>
     <script>
         setTimeout(() => {
             const toastSucc = document.getElementById('toast-success');
-            if(toastSucc) { toastSucc.style.transition = 'opacity 0.5s'; toastSucc.style.opacity = '0'; setTimeout(() => toastSucc.remove(), 500); }
-        }, 3000); // Ngilang otomatis setelah 3 detik
+            if(toastSucc) { toastSucc.style.transition = 'opacity 0.5s, transform 0.5s'; toastSucc.style.opacity = '0'; toastSucc.style.transform = 'translateY(20px)'; setTimeout(() => toastSucc.remove(), 500); }
+        }, 3000);
     </script>
 @endif
 
@@ -137,15 +137,44 @@
       <div class="topbar-breadcrumb">Smart School / <span id="topbar-crumb">Dashboard</span></div>
     </div>
     <div class="topbar-right">
-      <div class="search-bar">
-        <i class='bx bx-search'></i>
-        <span>Cari sesuatu...</span>
-      </div>
       <div class="topbar-date" id="topbar-date">--</div>
-      <div class="topbar-btn">
-        <i class='bx bx-bell'></i>
-        <div class="topbar-notif"></div>
+
+      <div class="topbar-btn" id="btn-history-admin" style="position: relative; cursor: pointer;">
+        <i class='bx bx-history' style="font-size: 20px;"></i>
+        
+        @if($peminjamansLog->count() > 0)
+            <div class="topbar-notif"></div>
+        @endif
+        
+        <div id="history-dropdown" style="display: none; position: absolute; top: 45px; right: 0; background: #1e1e2f; border: 1px solid var(--border); width: 340px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); padding: 12px; z-index: 9999; text-align: left;">
+          <ul style="list-style: none; padding: 0; margin: 8px 0 0 0; font-size: 11.5px; display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto;">
+             @forelse($peminjamansLog->take(6) as $log)
+                 <li style="color: var(--text-1); border-bottom: 1px solid rgba(255,255,255,0.02); padding-bottom: 6px; line-height: 1.4;">
+                    <span style="color: var(--accent);">[{{ $log->user->name ?? 'Admin Sistem' }}]</span> 
+                    
+                    @if($log->status == 'Dipinjam')
+                        mengajukan pinjaman alat <b style="color: var(--amber);">{{ $log->alat }}</b>
+                    @elseif($log->status == 'Dikembalikan')
+                        berhasil mengembalikan <b style="color: var(--green);">{{ $log->alat }}</b>
+                    @elseif(in_array($log->status, ['Agenda', 'Jadwal Lab', 'Jumsih', 'Pengumuman']))
+                        menambahkan data baru: <b style="color: var(--purple);">{{ $log->alat }}</b>
+                    @elseif(in_array($log->status, ['User Baru', 'Edit User']))
+                        memodifikasi data pengguna: <b style="color: var(--accent);">{{ $log->alat }}</b>
+                    @elseif(str_contains($log->status, 'Hapus'))
+                        menghapus data: <b style="color: var(--red);">{{ $log->alat }}</b>
+                    @else
+                        melakukan aktivitas: <b>{{ $log->alat }}</b>
+                    @endif
+                    
+                    <div style="font-size: 9.5px; color: var(--text-3); margin-top: 2px;">{{ $log->updated_at->diffForHumans() }}</div>
+                 </li>
+             @empty
+                 <li style="color: var(--text-3); text-align: center; padding: 10px;">Belum ada log aktivitas admin</li>
+             @endforelse
+          </ul>
+        </div>
       </div>
+
       <div class="topbar-btn" onclick="switchPage('akun')" style="cursor:pointer">
         <i class='bx bx-user-circle'></i>
       </div>
@@ -164,7 +193,7 @@
         </div>
         <div class="stat-card amber">
           <div class="stat-icon-wrap"><i class='bx bx-package'></i></div>
-          <div class="stat-num">{{ collect($peminjamans ?? [])->where('status', 'Dipinjam')->count() }}</div>
+          <div class="stat-num">{{ collect($peminjamansUtama ?? [])->where('status', 'Dipinjam')->count() }}</div>
           <div class="stat-lbl">Peminjaman Aktif</div>
           <div class="stat-trend down"><i class='bx bx-info-circle'></i> Sedang dipinjam siswa</div>
         </div>
@@ -180,6 +209,15 @@
           <div class="stat-lbl">Pengumuman</div>
           <div class="stat-trend up"><i class='bx bx-check-circle'></i> Rilis ke siswa</div>
         </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px; padding: 20px;">
+          <div class="card-head">
+              <div class="card-title"><i class='bx bx-pie-chart-alt-2' style="color: var(--accent); margin-right: 5px;"></i> Statistik Peminjaman Alat</div>
+          </div>
+          <div style="height: 250px; display: flex; justify-content: center; align-items: center;">
+              <canvas id="grafikPeminjaman"></canvas>
+          </div>
       </div>
       
       <div class="bot-row" style="margin-top: 20px;">
@@ -426,6 +464,15 @@
         </div>
       </div>
 
+      <div style="margin-bottom: 15px; display: flex; gap: 10px;">
+        <a href="/export/pdf/peminjaman" target="_blank" style="background: #ef4444; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: flex; align-items: center; gap: 5px;">
+            <i class='bx bxs-file-pdf'></i> Export PDF
+        </a>
+        <a href="/export/excel/peminjaman" style="background: #10b981; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: flex; align-items: center; gap: 5px;">
+            <i class='bx bxs-spreadsheet'></i> Export Excel
+        </a>
+      </div>
+
       <form action="/peminjaman" method="post" class="form-card">
         @csrf
         <div class="card-title" style="margin-bottom:16px">Form Peminjaman (Admin)</div>
@@ -456,7 +503,7 @@
         <table class="data-table">
           <thead><tr><th>No</th><th>Nama Siswa</th><th>Alat</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>
-            @forelse ($peminjamans ?? [] as $pinjam)
+            @forelse ($peminjamansUtama ?? [] as $pinjam)
               <tr>
                 <td>{{ $loop->iteration }}</td>
                 <td style="font-weight: 600; color: var(--text-1);">{{ $pinjam->user->name ?? 'User Dihapus' }}</td>
@@ -672,13 +719,23 @@
                 <td style="text-transform: capitalize;">{{ $user->role }}</td>
                 <td>
                     <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; 
-                        background-color: {{ $user->status_akun == 'aktif' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)' }};
-                        color: {{ $user->status_akun == 'aktif' ? '#16a34a' : '#dc2626' }};">
+                        background-color: {{ $user->status_akun == 'aktif' ? 'rgba(34, 197, 94, 0.2)' : ($user->status_akun == 'pending' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(239, 68, 68, 0.2)') }};
+                        color: {{ $user->status_akun == 'aktif' ? '#16a34a' : ($user->status_akun == 'pending' ? '#f59e0b' : '#dc2626') }};">
                         {{ strtoupper($user->status_akun ?? 'AKTIF') }}
                     </span>
                 </td>
                 <td>
                   <div class="aksi">
+                    
+                    @if($user->status_akun == 'pending')
+                        <form action="/pengguna/approve/{{ $user->id }}" method="POST" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-primary" style="background-color: #10b981; padding: 5px 10px; font-size: 12px;" title="Konfirmasi Akun (ACC)">
+                                <i class='bx bx-check-double'></i>
+                            </button>
+                        </form>
+                    @endif
+
                     <button type="button" onclick="editUser({{ $user->id }}, '{{ $user->name }}', '{{ $user->email }}', '{{ $user->role }}', '{{ $user->status_akun ?? 'aktif' }}')" 
                             class="btn-primary" style="background-color: #f59e0b; padding: 5px 10px; font-size: 12px;" title="Edit Pengguna">
                         <i class='bx bx-edit'></i>
@@ -772,5 +829,41 @@
 </main>
 
 <script src="{{ asset('js/script.js') }}"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dipinjam = {{ collect($peminjamansUtama ?? [])->where('status', 'Dipinjam')->count() }};
+        const dikembalikan = {{ collect($peminjamansUtama ?? [])->where('status', 'Dikembalikan')->count() }};
+        const telat = {{ collect($peminjamansUtama ?? [])->where('status', 'Telat')->count() }};
+
+        const ctx = document.getElementById('grafikPeminjaman').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Sedang Dipinjam', 'Sudah Dikembalikan', 'Telat/Bermasalah'],
+                datasets: [{
+                    data: [dipinjam, dikembalikan, telat],
+                    backgroundColor: ['#fbbf24', '#34d399', '#ef4444'],
+                    borderColor: '#111a45',
+                    borderWidth: 4,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: '#e8ecff', font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 } }
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+    });
+</script>
+
 </body>
 </html>

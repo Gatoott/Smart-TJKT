@@ -20,11 +20,11 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
-        'username', // <- Tambahin ini
         'email',
         'password',
-        'role',         // <- Tambahin ini
-        'status_akun',
+        'username',      // <--- TAMBAHIN INI
+        'role',          // <--- TAMBAHIN INI
+        'status_akun',   // <--- TAMBAHIN INI
     ];
 
     /**
@@ -52,5 +52,10 @@ class User extends Authenticatable
     public function peminjaman()
     {
         return $this->hasMany(Peminjaman::class);
+    }
+
+    public function notifikasis()
+    {
+        return $this->hasMany(Notifikasi::class)->latest();
     }
 }
