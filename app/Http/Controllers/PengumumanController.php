@@ -8,62 +8,28 @@ use Illuminate\Support\Facades\Auth;
 
 class PengumumanController extends Controller
 {
-    public function index(Request $request)
+    public function store(Request $request)
     {
-        $user = Auth::user();
-        if(!$user) {
-            return redirect('/login');
-        }
-        
-        if($user->role != 'admin') {
-            return view('index');
-        }
-
-        $pengumuman = Pengumuman::all();
-
-        return redirect('/', compact('pengumuman'));
-    }
-
-    public function store(Request $request) {
-        $user = Auth::user();
-        if(!$user){
-            return view('login');
-        }
-
-        if($user->role != 'admin') {
-            return view('index');
-        }
-        
+        // Validasi yang bener sesuai form kita yang baru
         $request->validate([
             'judul' => 'required',
-            'isi_pengumuman' => 'required',
-            'tanggal' => 'required'
+            'isi' => 'required'
         ]);
 
-        $pengumuman = Pengumuman::create([
+        // Simpan ke database
+        Pengumuman::create([
             'judul' => $request->judul,
-            'isi_pengumuman' => $request->isi_pengumuman,
-            'tanggal' => $request->tanggal
+            'isi' => $request->isi
         ]);
 
-        return redirect('/')->with('berhasi', 'berhasil membuat pengumuman');
+        return back()->with('success', 'Pengumuman berhasil dibroadcast ke siswa!');
     }
 
-    public function destroy(Request $request, $pengumuman_id)
+    public function destroy($id)
     {
-        $user = Auth::user();
-        if(!$user) {
-            return redirect('/login');
-        }
-        
-        if($user->role != 'admin') {
-            return view('index');
-        }
-        
-        $pengumuman = Pengumuman::findOrFail($pengumuman_id);
-
+        $pengumuman = Pengumuman::findOrFail($id);
         $pengumuman->delete();
 
-        return redirect()->back()->with('berhasil', 'Berhasil menghapus pengumuman');
+        return back()->with('success', 'Pengumuman berhasil dihapus dari papan informasi!');
     }
 }
