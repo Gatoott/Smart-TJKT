@@ -15,12 +15,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
+        $this->call([
+            DataSekolahSeeder::class,
+        ]);
         User::create([
+            'name' => 'Super Admin SMKN 2',
             'username' => 'admin',
-            'password' => '1',
-            'role' => 'admin'
+            'email' => 'admin@smkn2baleendah.sch.id',
+            'password' => bcrypt('admin123'),
+            'role' => 'admin',
+            'status_akun' => 'aktif',
         ]);
     }
 }

@@ -12,14 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('peminjaman', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('siswa_id')->constrained('siswas', 'id')->onDelete('cascade');
-            $table->string('alat');
-            $table->date('tanggal_pinjam');
-            $table->date('tanggal_kembali');
-            $table->string('status');
-            $table->timestamps();
-        });
+        $table->id();
+
+        $table->foreignId('user_id')->constrained('users')->onDelete('cascade'); 
+        
+        $table->string('alat');
+        $table->date('tanggal_pinjam');
+        $table->date('tanggal_kembali');
+
+        $table->enum('status', ['Dipinjam', 'Dikembalikan', 'Telat'])->default('Dipinjam');
+        
+        $table->timestamps();
+    });
     }
 
     /**

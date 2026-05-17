@@ -16,6 +16,12 @@
     <div class="right">
         <h2>Login</h2>
 
+        @if(session('error'))
+            <div style="color: #ff4d4d; background: rgba(255, 77, 77, 0.1); padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; font-size: 14px;">
+                {{ session('error') }}
+            </div>
+        @endif
+        
         <form action="/login" method="post">
             @csrf
             <div class="input-box">

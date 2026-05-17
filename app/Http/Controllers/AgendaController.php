@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Agenda;
+use App\Models\Agenda; // Sudah aman ter-import dari Models
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -21,13 +21,14 @@ class AgendaController extends Controller
 
         $agenda = Agenda::all();
 
-        return redirect('/', compact('agenda'));
+        // Ganti redirect() bawaan lu yang salah sintaks pake view() biar bener nampilinya
+        return view('dashboard-admin', compact('agenda'));
     }
 
     public function store(Request $request) {
         $user = Auth::user();
         if(!$user){
-            return view('login');
+            return redirect('/login'); // Ganti redirect biar seragam
         }
 
         if($user->role != 'admin') {
@@ -35,17 +36,17 @@ class AgendaController extends Controller
         }
         
         $request->validate([
-            'nama_agenda' => 'required',
+            'nama_kegiatan' => 'required', // Ganti jadi nama_kegiatan sesuai DB
             'tanggal' => 'required'
         ]);
 
-         Agenda::create([
-            'nama_agenda' => $request->nama_agenda,
+        Agenda::create([
+            'nama_kegiatan' => $request->nama_kegiatan, // Sesuaikan kolom DB baru lu bang
             'tanggal' => $request->tanggal,
             'keterangan' => $request->keterangan
         ]);
 
-        return back()->with('berhasi', 'berhasil membuat agenda');
+        return back()->with('berhasil', 'Berhasil membuat agenda');
     }
 
     public function destroy(Request $request, $agenda_id)
@@ -60,9 +61,8 @@ class AgendaController extends Controller
         }
 
         $agenda = Agenda::findOrFail($agenda_id);
-
         $agenda->delete();
 
-        return redirect()->back()->with('berhasil', 'Berhasil menghapus polling');
+        return redirect()->back()->with('berhasil', 'Berhasil menghapus agenda');
     }
 }

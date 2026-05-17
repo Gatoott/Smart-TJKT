@@ -4,17 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Notifications\Notifiable;
 
 class Peminjaman extends Model
 {
-    use HasFactory, Notifiable;
+    use HasFactory;
     
+    // Kita samain sama kolom di migration yang baru
     protected $fillable = [
-        'siswa_id',
-        'nama_peminjam',
-        'kelas',
-        'jurusan',
+        'user_id',
         'alat',
         'status',
         'tanggal_pinjam',
@@ -23,8 +20,8 @@ class Peminjaman extends Model
 
     protected $table = "peminjaman";
 
-    public function siswa()
+    public function user()
     {
-        return $this->belongsTo(Siswa::class);
+        return $this->belongsTo(User::class);
     }
 }

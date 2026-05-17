@@ -19,8 +19,12 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'username',
+        'name',
+        'username', // <- Tambahin ini
+        'email',
         'password',
+        'role',         // <- Tambahin ini
+        'status_akun',
     ];
 
     /**
@@ -44,5 +48,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+    public function peminjaman()
+    {
+        return $this->hasMany(Peminjaman::class);
     }
 }

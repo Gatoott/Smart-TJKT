@@ -9,13 +9,13 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
+    public function up()
     {
         Schema::create('agendas', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_agenda');
-            $table->date('tanggal');
-            $table->string('keterangan')->nullable();
+            $table->string('nama_kegiatan'); // Kolom 1
+            $table->date('tanggal');         // Kolom 2 (INI YANG TADI HILANG/BEDA)
+            $table->text('keterangan')->nullable(); // Kolom 3
             $table->timestamps();
         });
     }

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Peminjaman;
-use App\Models\Siswa;
+use App\Models\User; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,72 +17,63 @@ class PeminjamanController extends Controller
         }
         
         if($user->role != 'admin') {
-            return view('index');
+            return redirect('/');
         }
 
-        $peminjaman = Peminjaman::all();
+        $peminjaman = Peminjaman::with('user')->get();
 
-        return redirect('/', compact('peminjaman'));
+        return view('dashboard-admin', compact('peminjaman'));
     }
 
     public function store(Request $request) {
         $user = Auth::user();
         if(!$user){
-            return view('login');
+            return redirect('/login');
         }
 
         if($user->role != 'admin') {
-            return view('index');
+            return redirect('/');
         }
         
         $request->validate([
-            'nama_peminjam' => 'required',
-            'kelas' => 'required',
-            'jurusan' => 'required',
+            'user_id' => 'required|exists:users,id',
             'alat' => 'required',
-            'tanggal_pinjam' => 'required',
-            'tanggal_kembali' => 'required',
+            'tanggal_pinjam' => 'required|date',
+            'tanggal_kembali' => 'required|date',
         ]);
 
-        $siswa = Siswa::firstOrCreate([
-            'nama_siswa' => $request->nama_peminjam,
-            'kelas' => $request->kelas,
-            'jurusan' => $request->jurusan,
-            'status' => 'aktif'
-        ]);
+        $siswa = User::find($request->user_id);
 
-        $telat = Peminjaman::where('siswa_id', $siswa->id)
+        $telat = Peminjaman::where('user_id', $siswa->id)
             ->where('status', 'Dipinjam')
             ->whereDate('tanggal_kembali', '<', now())
             ->exists();
 
-        if ($telat) {
+        if ($telat || $siswa->status_akun == 'banned') {
             $siswa->update([
-                'status' => 'Telat'
+                'status_akun' => 'banned'
             ]);
 
-            return back()->with('error', 'Siswa ini belum mengembalikan alat');
+            return back()->with('error', 'Peminjaman ditolak! Akun siswa ini di-banned karena ada alat yang belum dikembalikan melewati batas waktu.');
         }
 
-        if ($siswa->status == 'kadaluarsa') {
-            return back()->with('error', 'Siswa sedang kadaluarsa. Tidak bisa meminjam sebelum dikonfirmasi admin.');
-        }
+        $jumlahPinjam = Peminjaman::where('user_id', $siswa->id)
+            ->where('status', 'Dipinjam')
+            ->count();
 
-        $cari = Peminjaman::where([['siswa_id', $siswa->id], ['status', 'Dipinjam']])->count();
-
-        if($cari >= 2) {
-            return back()->with('error', 'Siswa ini sudah mencapai batas peminjaman');
+        if($jumlahPinjam >= 2) {
+            return back()->with('error', 'Peminjaman ditolak! Siswa ini sudah mencapai batas maksimal (sedang meminjam 2 alat).');
         }
         
         Peminjaman::create([
-            'siswa_id' => $siswa->id,
+            'user_id' => $siswa->id,
             'alat' => $request->alat,
             'tanggal_pinjam' => $request->tanggal_pinjam,
             'tanggal_kembali' => $request->tanggal_kembali,
             'status' => 'Dipinjam'
         ]);
 
-        return back()->with('berhasil', 'Berhasil membuat peminjaman');
+        return back()->with('success', 'Berhasil membuat data peminjaman baru!');
     }
 
     public function destroy($peminjaman_id)
@@ -93,13 +84,23 @@ class PeminjamanController extends Controller
         }
         
         if($user->role != 'admin') {
-            return view('index');
+            return redirect('/');
         }
         
         $peminjaman = Peminjaman::findOrFail($peminjaman_id);
-
         $peminjaman->delete();
 
-        return redirect()->back()->with('berhasil', 'Berhasil menghapus peminjaman');
+        return redirect()->back()->with('success', 'Berhasil menghapus peminjaman');
+    }
+
+    public function kembalikan($id)
+    {
+        $peminjaman = Peminjaman::findOrFail($id);
+        
+        $peminjaman->update([
+            'status' => 'Dikembalikan'
+        ]);
+
+        return back()->with('success', 'Barang berhasil dikembalikan!');
     }
 }
