@@ -11,19 +11,33 @@
 <body>
 
 @if ($errors->any())
-    <div class="alert alert-danger" style="background: var(--red); color: white; padding: 10px; text-align: center;">
-        <ul style="list-style: none; margin: 0; padding: 0;">
+    <div id="toast-error" style="position: fixed; top: 24px; right: 24px; background: #ef4444; color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3); z-index: 9999; display: flex; align-items: flex-start; gap: 12px; font-weight: 500; font-size: 14px; max-width: 350px; border: 1px solid #dc2626;">
+        <i class='bx bx-error-circle' style="font-size: 24px; margin-top: 2px;"></i>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
         </ul>
     </div>
+    <script>
+        setTimeout(() => {
+            const toastErr = document.getElementById('toast-error');
+            if(toastErr) { toastErr.style.transition = 'opacity 0.5s'; toastErr.style.opacity = '0'; setTimeout(() => toastErr.remove(), 500); }
+        }, 5000); // Ngilang otomatis setelah 5 detik
+    </script>
 @endif
 
 @if (session('success'))
-    <div class="alert alert-success" style="background: var(--green); color: white; padding: 10px; text-align: center;">
-        {{ session('success') }}
+    <div id="toast-success" style="position: fixed; top: 24px; right: 24px; background: #10b981; color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3); z-index: 9999; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px; border: 1px solid #059669;">
+        <i class='bx bx-check-circle' style="font-size: 24px;"></i>
+        <span>{{ session('success') }}</span>
     </div>
+    <script>
+        setTimeout(() => {
+            const toastSucc = document.getElementById('toast-success');
+            if(toastSucc) { toastSucc.style.transition = 'opacity 0.5s'; toastSucc.style.opacity = '0'; setTimeout(() => toastSucc.remove(), 500); }
+        }, 3000); // Ngilang otomatis setelah 3 detik
+    </script>
 @endif
 
 <aside class="sidebar">
