@@ -199,9 +199,9 @@
         </div>
         <div class="stat-card green">
           <div class="stat-icon-wrap"><i class='bx bx-desktop'></i></div>
-          <div class="stat-num">7</div>
+          <div class="stat-num">9</div>
           <div class="stat-lbl">Lab Tersedia</div>
-          <div class="stat-trend up"><i class='bx bx-check-circle'></i> Lab 1,2,3,5,7,8,MIPA</div>
+          <div class="stat-trend up"><i class='bx bx-check-circle'></i> Lab 1,2,3,4,5,7,8,9,MIPA</div>
         </div>
         <div class="stat-card purple">
           <div class="stat-icon-wrap"><i class='bx bx-megaphone'></i></div>
