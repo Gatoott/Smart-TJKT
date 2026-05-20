@@ -319,9 +319,11 @@
         <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 1</div><div class="lab-status free">Tersedia</div></div>
         <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 2</div><div class="lab-status free">Tersedia</div></div>
         <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 3</div><div class="lab-status free">Tersedia</div></div>
+        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 4</div><div class="lab-status free">Tersedia</div></div>
         <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 5</div><div class="lab-status free">Tersedia</div></div>
         <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 7</div><div class="lab-status free">Tersedia</div></div>
         <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 8</div><div class="lab-status free">Tersedia</div></div>
+        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 9</div><div class="lab-status free">Tersedia</div></div>
       </div>
 
       <form action="/jadwal-lab" method="POST" class="form-card" style="margin-top:18px">
@@ -333,9 +335,10 @@
             <select name="nama_lab" class="form-input" required>
               <option value="" disabled selected>Pilih lab...</option>
               <option value="Lab 1">Lab 1</option><option value="Lab 2">Lab 2</option>
-              <option value="Lab 3">Lab 3</option><option value="Lab 5">Lab 5</option>
-              <option value="Lab 7">Lab 7</option><option value="Lab 8">Lab 8</option>
-              <option value="Lab MIPA">Lab MIPA</option>
+              <option value="Lab 3">Lab 3</option><option value="Lab 4">Lab 4</option>
+              <option value="Lab 5">Lab 5</option><option value="Lab 7">Lab 7</option>
+              <option value="Lab 8">Lab 8</option>
+              <option value="Lab 9">Lab 9</option> <option value="Lab MIPA">Lab MIPA</option>
             </select>
           </div>
           <div class="form-group">
@@ -419,6 +422,7 @@
               <option value="Lab 3">Lab 3</option><option value="Lab 4">Lab 4</option>
               <option value="Lab 5">Lab 5</option><option value="Lab 7">Lab 7</option>
               <option value="Lab 8">Lab 8</option>
+              <option value="Lab 9">Lab 9</option> 
             </select>
           </div>
           <div class="form-group full">
