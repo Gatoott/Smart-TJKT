@@ -89,6 +89,10 @@
     </div>
     <div class="nav-section">
       <div class="nav-label">Fitur</div>
+      <div class="nav-item" data-page="barang">
+        <i class='bx bx-box nav-icon'></i>
+        <span class="nav-txt">Data Barang</span>
+      </div>
       <div class="nav-item" data-page="peminjaman">
         <i class='bx bx-package nav-icon'></i>
         <span class="nav-txt">Peminjaman</span>
@@ -141,21 +145,25 @@
 
       <div class="topbar-btn" id="btn-history-admin" style="position: relative; cursor: pointer;">
         <i class='bx bx-history' style="font-size: 20px;"></i>
-        
+
         @if($peminjamansLog->count() > 0)
             <div class="topbar-notif"></div>
         @endif
-        
+
         <div id="history-dropdown" style="display: none; position: absolute; top: 45px; right: 0; background: #1e1e2f; border: 1px solid var(--border); width: 340px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); padding: 12px; z-index: 9999; text-align: left;">
           <ul style="list-style: none; padding: 0; margin: 8px 0 0 0; font-size: 11.5px; display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto;">
              @forelse($peminjamansLog->take(6) as $log)
                  <li style="color: var(--text-1); border-bottom: 1px solid rgba(255,255,255,0.02); padding-bottom: 6px; line-height: 1.4;">
-                    <span style="color: var(--accent);">[{{ $log->user->name ?? 'Admin Sistem' }}]</span> 
-                    
+                    <span style="color: var(--accent);">[{{ $log->user->name ?? 'Admin Sistem' }}]</span>
+
                     @if($log->status == 'Dipinjam')
                         mengajukan pinjaman alat <b style="color: var(--amber);">{{ $log->alat }}</b>
+                    @elseif($log->status == 'Dipakai')
+                        menggunakan barang <b style="color: var(--orange);">{{ $log->alat }}</b>
                     @elseif($log->status == 'Dikembalikan')
                         berhasil mengembalikan <b style="color: var(--green);">{{ $log->alat }}</b>
+                    @elseif(in_array($log->status, ['Habis/Selesai', 'Dikembalikan/Selesai']))
+                        telah selesai menggunakan <b style="color: var(--blue);">{{ $log->alat }}</b>
                     @elseif(in_array($log->status, ['Agenda', 'Jadwal Lab', 'Jumsih', 'Pengumuman']))
                         menambahkan data baru: <b style="color: var(--purple);">{{ $log->alat }}</b>
                     @elseif(in_array($log->status, ['User Baru', 'Edit User']))
@@ -165,7 +173,7 @@
                     @else
                         melakukan aktivitas: <b>{{ $log->alat }}</b>
                     @endif
-                    
+
                     <div style="font-size: 9.5px; color: var(--text-3); margin-top: 2px;">{{ $log->updated_at->diffForHumans() }}</div>
                  </li>
              @empty
@@ -193,9 +201,9 @@
         </div>
         <div class="stat-card amber">
           <div class="stat-icon-wrap"><i class='bx bx-package'></i></div>
-          <div class="stat-num">{{ collect($peminjamansUtama ?? [])->where('status', 'Dipinjam')->count() }}</div>
-          <div class="stat-lbl">Peminjaman Aktif</div>
-          <div class="stat-trend down"><i class='bx bx-info-circle'></i> Sedang dipinjam siswa</div>
+          <div class="stat-num">{{ collect($peminjamansUtama ?? [])->whereIn('status', ['Dipinjam', 'Dipakai'])->count() }}</div>
+          <div class="stat-lbl">Peminjaman/Pemakaian Aktif</div>
+          <div class="stat-trend down"><i class='bx bx-info-circle'></i> Sedang aktif di siswa</div>
         </div>
         <div class="stat-card green">
           <div class="stat-icon-wrap"><i class='bx bx-desktop'></i></div>
@@ -219,7 +227,7 @@
               <canvas id="grafikPeminjaman"></canvas>
           </div>
       </div>
-      
+
       <div class="bot-row" style="margin-top: 20px;">
         <div class="card">
           <div class="card-head">
@@ -248,6 +256,64 @@
       </div>
     </div>
 
+    <div class="page" id="page-barang">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Master Data Barang</div>
+          <div class="page-sub">Kelola stok inventaris dan alat habis pakai</div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="card-title" style="margin-bottom:16px">Tambah Barang Baru</div>
+        <form action="/barang" method="post" class="form-grid">
+          @csrf
+          <div class="form-group full"><label class="form-label">Nama Barang/Alat</label><input name="nama_barang" class="form-input" type="text" placeholder="Contoh: Tang Krimping / Kabel UTP..." required></div>
+          <div class="form-group"><label class="form-label">Merek (Opsional)</label><input name="merek" class="form-input" type="text" placeholder="Merek..."></div>
+          <div class="form-group"><label class="form-label">Stok Awal</label><input name="stok" class="form-input" type="number" min="0" placeholder="0" required></div>
+          <div class="form-group full"><label class="form-label">Tipe Barang</label>
+            <select name="tipe_barang" class="form-input" required>
+              <option value="reusable">Alat Awet (Bisa dipinjam & dikembalikan)</option>
+              <option value="consumable">Habis Pakai (Sekali pakai/consumable)</option>
+            </select>
+          </div>
+          <div style="margin-top:14px"><button type="submit" class="btn-primary"><i class='bx bx-save'></i> Simpan Barang</button></div>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>No</th><th>Nama Barang</th><th>Merek</th><th>Tipe</th><th>Stok</th><th>Aksi</th></tr></thead>
+          <tbody>
+            @forelse ($barangs ?? [] as $brg)
+              <tr>
+                <td>{{ $loop->iteration }}</td>
+                <td style="font-weight: 600; color: var(--text-1);">{{ $brg->nama_barang }}</td>
+                <td>{{ $brg->merek ?? '-' }}</td>
+                <td>
+                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background-color: {{ $brg->tipe_barang == 'reusable' ? 'rgba(56, 189, 248, 0.2)' : 'rgba(244, 63, 94, 0.2)' }}; color: {{ $brg->tipe_barang == 'reusable' ? '#38bdf8' : '#f43f5e' }};">
+                        {{ strtoupper($brg->tipe_barang) }}
+                    </span>
+                </td>
+                <td style="font-weight: bold; color: {{ $brg->stok > 0 ? 'var(--green)' : 'var(--red)' }};">{{ $brg->stok }}</td>
+                <td>
+                  <div class="aksi">
+                      <form action="/barang/delete/{{ $brg->id }}" method="post" style="display:inline;" onsubmit="return confirm('Hapus barang ini?');">
+                        @csrf
+                        <button type="submit" class="btn-primary" style="background-color: #ef4444; padding: 5px 10px; font-size: 12px;" title="Hapus">
+                          <i class='bx bx-trash'></i>
+                        </button>
+                      </form>
+                    </div>
+                </td>
+              </tr>
+            @empty
+              <tr><td colspan="6"><div class="empty-state"><i class='bx bx-box'></i><p>Belum ada data master barang</p></div></td></tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+    </div>
     <div class="page" id="page-agenda">
       <div class="page-header">
         <div>
@@ -314,7 +380,7 @@
           <div class="page-sub">Manajemen jadwal penggunaan laboratorium komputer</div>
         </div>
       </div>
-      
+
       <div class="lab-grid">
         <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 1</div><div class="lab-status free">Tersedia</div></div>
         <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 2</div><div class="lab-status free">Tersedia</div></div>
@@ -405,7 +471,7 @@
           <div class="page-sub">Jadwal kebersihan Jumat bersih Lab TJKT</div>
         </div>
       </div>
-      
+
       <form action="/jadwal-jumsih" method="POST" class="form-card">
         @csrf
         <div class="card-title" style="margin-bottom:16px">Tambah Jadwal Piket</div>
@@ -422,7 +488,7 @@
               <option value="Lab 3">Lab 3</option><option value="Lab 4">Lab 4</option>
               <option value="Lab 5">Lab 5</option><option value="Lab 7">Lab 7</option>
               <option value="Lab 8">Lab 8</option>
-              <option value="Lab 9">Lab 9</option> 
+              <option value="Lab 9">Lab 9</option>
             </select>
           </div>
           <div class="form-group full">
@@ -479,7 +545,7 @@
 
       <form action="/peminjaman" method="post" class="form-card">
         @csrf
-        <div class="card-title" style="margin-bottom:16px">Form Peminjaman (Admin)</div>
+        <div class="card-title" style="margin-bottom:16px">Form Peminjaman & Pemakaian</div>
         <div class="form-grid">
           <div class="form-group full"><label class="form-label">Pilih Siswa Peminjam</label>
             <select class="form-input" name="user_id" required>
@@ -489,23 +555,31 @@
                 @endforeach
             </select>
           </div>
-          
-          <div class="form-group"><label class="form-label">Nama Alat</label>
-            <input name="alat" class="form-input" type="text" placeholder="Alat yang dipinjam..." required>
+
+          <div class="form-group full"><label class="form-label">Pilih Alat/Barang</label>
+            <select name="barang_id" class="form-input" required>
+              <option value="" disabled selected>Pilih Barang (Pastikan stok tersedia)...</option>
+              @foreach($barangs ?? [] as $brg)
+                <option value="{{ $brg->id }}" {{ $brg->stok < 1 ? 'disabled' : '' }}>
+                   {{ $brg->nama_barang }} {{ $brg->merek ? '('.$brg->merek.')' : '' }} - Stok: {{ $brg->stok }}
+                   [{{ $brg->tipe_barang == 'reusable' ? 'Bisa Dipinjam' : 'Sekali Pakai' }}]
+                </option>
+              @endforeach
+            </select>
           </div>
-          <div class="form-group"><label class="form-label">Tanggal Pinjam</label>
+          <div class="form-group"><label class="form-label">Tanggal Keluar</label>
             <input name="tanggal_pinjam" class="form-input" type="date" required>
           </div>
-          <div class="form-group"><label class="form-label">Tanggal Kembali</label>
+          <div class="form-group"><label class="form-label">Tanggal Estimasi Kembali/Selesai</label>
             <input name="tanggal_kembali" class="form-input" type="date" required>
           </div>
         </div>
-        <div style="margin-top:14px"><button type="submit" class="btn-primary"><i class='bx bx-check'></i> Konfirmasi Pinjam</button></div>
+        <div style="margin-top:14px"><button type="submit" class="btn-primary"><i class='bx bx-check'></i> Konfirmasi Transaksi</button></div>
       </form>
 
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>No</th><th>Nama Siswa</th><th>Alat</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>No</th><th>Nama Siswa</th><th>Alat/Barang</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>
             @forelse ($peminjamansUtama ?? [] as $pinjam)
               <tr>
@@ -515,23 +589,28 @@
                 <td>{{ \Carbon\Carbon::parse($pinjam->tanggal_pinjam)->format('d M Y') }}</td>
                 <td>{{ \Carbon\Carbon::parse($pinjam->tanggal_kembali)->format('d M Y') }}</td>
                 <td>
-                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; 
-                        background-color: {{ $pinjam->status == 'Dipinjam' ? 'rgba(234, 179, 8, 0.2)' : 'rgba(34, 197, 94, 0.2)' }};
-                        color: {{ $pinjam->status == 'Dipinjam' ? '#ca8a04' : '#16a34a' }};">
+                    @php
+                        $bgStat = 'rgba(234, 179, 8, 0.2)'; $colStat = '#ca8a04';
+                        if($pinjam->status == 'Dikembalikan') { $bgStat = 'rgba(34, 197, 94, 0.2)'; $colStat = '#16a34a'; }
+                        elseif($pinjam->status == 'Dipakai') { $bgStat = 'rgba(249, 115, 22, 0.2)'; $colStat = '#ea580c'; }
+                        elseif(in_array($pinjam->status, ['Habis/Selesai', 'Dikembalikan/Selesai'])) { $bgStat = 'rgba(59, 130, 246, 0.2)'; $colStat = '#3b82f6'; }
+                        elseif($pinjam->status == 'Telat') { $bgStat = 'rgba(239, 68, 68, 0.2)'; $colStat = '#dc2626'; }
+                    @endphp
+                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background-color: {{ $bgStat }}; color: {{ $colStat }};">
                         {{ strtoupper($pinjam->status) }}
                     </span>
                 </td>
                 <td>
                   <div class="aksi">
-                    @if($pinjam->status == 'Dipinjam')
+                    @if(in_array($pinjam->status, ['Dipinjam', 'Dipakai']))
                         <form action="/peminjaman/kembalikan/{{ $pinjam->id }}" method="POST" style="display:inline;">
                             @csrf
-                            <button type="submit" class="btn-primary" style="background-color: #16a34a; padding: 5px 10px; font-size: 12px;" title="Tandai Selesai">
+                            <button type="submit" class="btn-primary" style="background-color: #16a34a; padding: 5px 10px; font-size: 12px;" title="{{ $pinjam->status == 'Dipinjam' ? 'Tandai Dikembalikan' : 'Tandai Habis/Selesai' }}">
                                 <i class='bx bx-check-double'></i>
                             </button>
                         </form>
                     @endif
-                    <form action="{{ route('peminjaman_delete', $pinjam->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus riwayat peminjaman ini?');">
+                    <form action="{{ route('peminjaman_delete', $pinjam->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus riwayat ini?');">
                         @csrf
                         <button type="submit" class="btn-primary" style="background-color: red; padding: 5px 10px; font-size: 12px;" title="Hapus Data">
                             <i class='bx bx-trash'></i>
@@ -547,7 +626,6 @@
         </table>
       </div>
     </div>
-
     <div class="page" id="page-peta">
       <div class="page-header">
         <div>
@@ -681,7 +759,7 @@
       </div>
       <div class="form-card">
         <div class="card-title" style="margin-bottom:16px">Tambah Pengguna Baru</div>
-        
+
         <form action="/pengguna" method="POST">
           @csrf
           <div class="form-grid">
@@ -722,7 +800,7 @@
                 <td>{{ $user->email }}</td>
                 <td style="text-transform: capitalize;">{{ $user->role }}</td>
                 <td>
-                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; 
+                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;
                         background-color: {{ $user->status_akun == 'aktif' ? 'rgba(34, 197, 94, 0.2)' : ($user->status_akun == 'pending' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(239, 68, 68, 0.2)') }};
                         color: {{ $user->status_akun == 'aktif' ? '#16a34a' : ($user->status_akun == 'pending' ? '#f59e0b' : '#dc2626') }};">
                         {{ strtoupper($user->status_akun ?? 'AKTIF') }}
@@ -730,7 +808,7 @@
                 </td>
                 <td>
                   <div class="aksi">
-                    
+
                     @if($user->status_akun == 'pending')
                         <form action="/pengguna/approve/{{ $user->id }}" method="POST" style="display:inline;">
                             @csrf
@@ -740,7 +818,7 @@
                         </form>
                     @endif
 
-                    <button type="button" onclick="editUser({{ $user->id }}, '{{ $user->name }}', '{{ $user->email }}', '{{ $user->role }}', '{{ $user->status_akun ?? 'aktif' }}')" 
+                    <button type="button" onclick="editUser({{ $user->id }}, '{{ $user->name }}', '{{ $user->email }}', '{{ $user->role }}', '{{ $user->status_akun ?? 'aktif' }}')"
                             class="btn-primary" style="background-color: #f59e0b; padding: 5px 10px; font-size: 12px;" title="Edit Pengguna">
                         <i class='bx bx-edit'></i>
                     </button>
@@ -788,14 +866,14 @@
   <div id="modalEditPengguna" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
         <div class="form-card" style="width: 100%; max-width: 450px; position: relative;">
             <div class="card-title" style="margin-bottom:15px; font-size: 16px;">Edit Data Pengguna</div>
-            
+
             <form id="formEditPengguna" method="POST" action="">
                 @csrf
                 <div class="form-group" style="margin-bottom:12px;">
                     <label class="form-label">Nama Lengkap</label>
                     <input type="text" id="edit_name" name="name" class="form-input" required>
                 </div>
-                
+
                 <div class="form-group" style="margin-bottom:12px;">
                     <label class="form-label">Email</label>
                     <input type="email" id="edit_email" name="email" class="form-input" required>
@@ -837,15 +915,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const dipinjam = {{ collect($peminjamansUtama ?? [])->where('status', 'Dipinjam')->count() }};
-        const dikembalikan = {{ collect($peminjamansUtama ?? [])->where('status', 'Dikembalikan')->count() }};
+        const dipinjam = {{ collect($peminjamansUtama ?? [])->whereIn('status', ['Dipinjam', 'Dipakai'])->count() }};
+        const dikembalikan = {{ collect($peminjamansUtama ?? [])->whereIn('status', ['Dikembalikan', 'Habis/Selesai'])->count() }};
         const telat = {{ collect($peminjamansUtama ?? [])->where('status', 'Telat')->count() }};
 
         const ctx = document.getElementById('grafikPeminjaman').getContext('2d');
         new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: ['Sedang Dipinjam', 'Sudah Dikembalikan', 'Telat/Bermasalah'],
+                labels: ['Sedang Dipinjam/Dipakai', 'Sudah Dikembalikan/Habis', 'Telat/Bermasalah'],
                 datasets: [{
                     data: [dipinjam, dikembalikan, telat],
                     backgroundColor: ['#fbbf24', '#34d399', '#ef4444'],

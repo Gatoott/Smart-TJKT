@@ -5,7 +5,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\BarangController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth; // <-- Ini tambahan obatnya
 
 use App\Models\User;
 use App\Models\Peminjaman;
@@ -13,8 +15,8 @@ use App\Models\Agenda;
 use App\Models\Pengumuman;
 use App\Models\JadwalLab;
 use App\Models\JadwalJumsih;
+use App\Models\Barang;
 
-// 🔥 INI OBATNYA BANG! Tambahin ->name('login') di sini
 Route::get('/', function () {
     return view('index');
 })->name('login');
@@ -27,35 +29,33 @@ Route::get('/dashboard', [DashboardController::class, 'index']);
 Route::post('/login', [UserController::class, 'login']);
 Route::post('/logout', [UserController::class, 'logout']);
 
-// CRUD Agenda
 Route::post('/agenda', [AgendaController::class, 'store']);
 Route::post('/agenda/delete/{agenda_id}', [AgendaController::class, 'destroy'])->name('agenda_delete');
 
-// CRUD Pengumuman 
 Route::post('/pengumuman', [PengumumanController::class, 'store']);
 Route::post('/pengumuman/delete/{id}', [PengumumanController::class, 'destroy'])->name('pengumuman_delete');
 
-// CRUD Peminjaman 
+Route::post('/barang', [BarangController::class, 'store']);
+Route::post('/barang/delete/{id}', [BarangController::class, 'destroy']);
+
 Route::post('/peminjaman', [PeminjamanController::class, 'store']);
 Route::post('/peminjaman/delete/{id}', [PeminjamanController::class, 'destroy'])->name('peminjaman_delete');
 Route::post('/peminjaman/kembalikan/{id}', [PeminjamanController::class, 'kembalikan']);
 
-// CRUD Pengguna
 Route::post('/pengguna', [UserController::class, 'store']);
 Route::post('/pengguna/update/{id}', [UserController::class, 'update']);
 Route::post('/pengguna/delete/{id}', [UserController::class, 'destroy']);
 
-// CRUD Jadwal Lab
 Route::post('/jadwal-lab', [DashboardController::class, 'storeLab']);
 Route::post('/jadwal-lab/delete/{id}', [DashboardController::class, 'destroyLab']);
 
-// CRUD Jadwal Jumsih
 Route::post('/jadwal-jumsih', [DashboardController::class, 'storeJumsih']);
 Route::post('/jadwal-jumsih/delete/{id}', [DashboardController::class, 'destroyJumsih']);
 
-// ─── RUTE DASHBOARD ADMIN (DIPERBAIKI BIAR GRAFIK & LONCENG NYALA) ───
 Route::get('/dashboard-admin', function () {
-    if (auth()->user()->role != 'admin') {
+    /** @var \App\Models\User $user */
+    $user = Auth::user();
+    if ($user->role != 'admin') {
         return redirect('/dashboard-siswa');
     }
 
@@ -64,17 +64,20 @@ Route::get('/dashboard-admin', function () {
         'pengumumans' => Pengumuman::all(),
         'jadwal_labs' => JadwalLab::all(),
         'jadwal_jumsihs' => JadwalJumsih::all(),
-        // 🔥 Ini udah dipecah 2 variabel biar tabel & lonceng gak berantem
-        'peminjamansUtama' => Peminjaman::with('user')->whereIn('status', ['Dipinjam', 'Dikembalikan', 'Telat'])->latest()->get(),
+        'peminjamansUtama' => Peminjaman::with(['user', 'barang'])->whereIn('status', ['Dipinjam', 'Dipakai', 'Dikembalikan', 'Habis/Selesai', 'Dikembalikan/Selesai', 'Telat'])->latest()->get(),
         'peminjamansLog' => Peminjaman::with('user')->latest()->get(),
         'users' => User::all(),
-        'dataSiswa' => User::where('role', 'siswa')->get()
+        'dataSiswa' => User::where('role', 'siswa')->get(),
+        'barangs' => Barang::all()
     ]);
 })->middleware('auth');
 
-// ─── RUTE DASHBOARD SISWA ───
+
 Route::get('/dashboard-siswa', function () {
-    if (auth()->user()->role != 'siswa') {
+    /** @var \App\Models\User $user */
+    $user = Auth::user(); 
+
+    if ($user->role != 'siswa') {
         return redirect('/dashboard-admin');
     }
 
@@ -83,8 +86,8 @@ Route::get('/dashboard-siswa', function () {
         'pengumumans' => Pengumuman::all(),
         'jadwal_labs' => JadwalLab::all(),
         'jadwal_jumsihs' => JadwalJumsih::all(),
-        'peminjamans' => Peminjaman::where('user_id', auth()->id())->latest()->get()
-    ]); 
+        'peminjamans' => Peminjaman::with('barang')->where('user_id', $user->id)->latest()->get()
+    ]);
 })->middleware('auth');
 
 Route::get('/export/pdf/peminjaman', [\App\Http\Controllers\DashboardController::class, 'exportPDF']);
