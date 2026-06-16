@@ -2,104 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Notifikasi;
-use App\Models\Peminjaman; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class UserController extends Controller
 {
-    public function login(Request $request) {
-        $validated = $request->validate([
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
             'username' => 'required',
             'password' => 'required'
         ]);
 
-        if(Auth::attempt($validated)) {
+        $remember = $request->has('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
+            $request->session()->regenerate();
             $user = Auth::user();
 
-            // 🔥 CEK KALAU AKUN MASIH PENDING
             if ($user->status_akun == 'pending') {
                 Auth::logout();
-                return back()->with('error', 'Akun kamu masih PENDING! Silakan tunggu Admin menyetujui akunmu.')->withInput();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->with('error', 'Akun Anda belum disetujui oleh admin!');
             }
 
-            // 🔥 CEK KALAU AKUN DIBANNED
             if ($user->status_akun == 'banned') {
                 Auth::logout();
-                return back()->with('error', 'Akses Ditolak! Akun kamu telah di-BANNED oleh Admin.')->withInput();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->with('error', 'Akun Anda telah di-banned!');
             }
 
-            // Kalau aman, masukin sesuai role
             if ($user->role == 'admin') {
-                return redirect('/dashboard-admin'); 
-            } else {
-                return redirect('/dashboard-siswa'); 
+                return redirect()->intended('/dashboard-admin');
             }
+
+            return redirect()->intended('/dashboard-siswa');
         }
 
-        return back()->with('error', 'Username atau password salah!')->withInput();
-    }
-
-    // 🔥 FUNGSI BUAT PROSES FORM REGISTER SISWA
-    public function registerProses(Request $request) {
-        $request->validate([
-            'name' => 'required',
-            'username' => 'required|unique:users',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:4'
-        ]);
-
-        User::create([
-            'name' => $request->name,
-            'username' => $request->username,
-            'email' => $request->email,
-            'role' => 'siswa', // Otomatis jadi siswa
-            'password' => bcrypt($request->password),
-            'status_akun' => 'pending' // 🔥 KUNCI: Statusnya ngantri dulu
-        ]);
-
-        return redirect('/')->with('success', 'Pendaftaran berhasil! Silakan tunggu Admin mengonfirmasi akunmu sebelum bisa Login.');
-    }
-
-    // 🔥 FUNGSI BUAT ADMIN NGE-KLIK TOMBOL ACC
-    public function approve($id) {
-        $user = User::findOrFail($id);
-        $user->update(['status_akun' => 'aktif']);
-
-        // Rekam Jejak
-        Peminjaman::create([
-            'user_id' => Auth::id(),
-            'alat' => 'Approve Akun: ' . $user->name,
-            'tanggal_pinjam' => now(),
-            'tanggal_kembali' => now(),
-            'status' => 'Edit User'
-        ]);
-
-        return back()->with('success', 'Akun siswa berhasil dikonfirmasi dan diaktifkan!');
-    }
-
-    public function store(Request $request)
-    {
-        User::create([
-            'name' => $request->name,
-            'username' => $request->username,
-            'email' => $request->email,
-            'role' => $request->role,
-            'password' => bcrypt($request->password), 
-            'status_akun' => 'aktif' // Kalau admin yang bikin, langsung aktif
-        ]);
-
-        Peminjaman::create([
-            'user_id' => Auth::id(),
-            'alat' => 'Akun Baru: ' . $request->name . ' (' . $request->role . ')',
-            'tanggal_pinjam' => now(),
-            'tanggal_kembali' => now(),
-            'status' => 'User Baru'
-        ]);
-
-        return back()->with('success', 'Pengguna baru berhasil ditambahkan!');
+        return back()->with('error', 'Username atau Password salah!');
     }
 
     public function logout(Request $request)
@@ -107,66 +50,82 @@ class UserController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        
         return redirect('/');
     }
 
-    public function update(Request $request, $id)
+    public function registerProses(Request $request)
     {
-        $user = User::findOrFail($id);
-
         $request->validate([
             'name' => 'required',
+            'username' => 'required|unique:users',
+            'email' => 'required|email|unique:users',
+            'password' => 'required|min:6',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'role' => 'siswa',
+            'password' => bcrypt($request->password),
+            'status_akun' => 'pending'
+        ]);
+
+        return redirect('/')->with('success', 'Registrasi berhasil! Silakan tunggu admin menyetujui akun Anda.');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'username' => 'required|unique:users',
+            'email' => 'required|email|unique:users',
+            'role' => 'required|in:admin,siswa',
+            'password' => 'required|min:6',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'role' => $request->role,
+            'password' => bcrypt($request->password),
+            'status_akun' => 'aktif'
+        ]);
+
+        return back()->with('success', 'Pengguna berhasil ditambahkan!');
+    }
+
+    public function update(Request $request, string $id)
+    {
+        $user = User::findOrFail($id);
+        $data = $request->validate([
+            'name' => 'required',
             'email' => 'required|email',
-            'role' => 'required',
-            'status_akun' => 'required'
+            'role' => 'required|in:admin,siswa',
+            'status_akun' => 'required|in:aktif,banned,pending',
         ]);
 
-        $statusLama = $user->status_akun; 
-
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->role = $request->role;
-        $user->status_akun = $request->status_akun;
-
-        if ($request->password) {
-            $user->password = bcrypt($request->password);
+        if ($request->filled('password')) {
+            $data['password'] = bcrypt($request->password);
         }
 
-        $keteranganAksi = 'Edit Profil: ' . $request->name;
-
-        if ($statusLama != 'banned' && $request->status_akun == 'banned') {
-            $keteranganAksi = 'BANNED AKUN: ' . $request->name;
-            Notifikasi::create(['user_id' => $user->id, 'tipe' => 'peringatan', 'pesan' => 'AKUN DITANGGUHKAN oleh Admin.']);
-        }
-        
-        if ($statusLama == 'banned' && $request->status_akun == 'aktif') {
-            $keteranganAksi = 'UNBANNED AKUN: ' . $request->name;
-            Notifikasi::create(['user_id' => $user->id, 'tipe' => 'info', 'pesan' => 'PEMULIHAN AKUN: Akun Anda telah diaktifkan kembali.']);
-        }
-
-        $user->save();
-
-        Peminjaman::create([
-            'user_id' => Auth::id(), 'alat' => $keteranganAksi, 'tanggal_pinjam' => now(), 'tanggal_kembali' => now(), 'status' => 'Edit User'
-        ]);
-
+        $user->update($data);
         return back()->with('success', 'Data pengguna berhasil diupdate!');
     }
 
-    public function destroy($id)
+    public function destroy(string $id)
     {
         $user = User::findOrFail($id);
-        if ($user->id == auth()->id()) {
-            return back()->with('error', 'Aksi ditolak! Kamu tidak bisa menghapus akunmu sendiri.');
-        }
-
-        $namaUser = $user->name; 
         $user->delete();
+        return back()->with('success', 'Pengguna berhasil dihapus!');
+    }
 
-        Peminjaman::create([
-            'user_id' => Auth::id(), 'alat' => 'Hapus Akun: ' . $namaUser, 'tanggal_pinjam' => now(), 'tanggal_kembali' => now(), 'status' => 'Hapus Data'
-        ]);
-
-        return back()->with('success', 'Pengguna berhasil dihapus dari sistem!');
+    public function approve(string $id)
+    {
+        $user = User::findOrFail($id);
+        $user->update(['status_akun' => 'aktif']);
+        return back()->with('success', 'Akun berhasil disetujui!');
     }
 }

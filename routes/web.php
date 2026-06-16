@@ -3,25 +3,34 @@
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PeminjamanController;
-use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\BarangController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth; // <-- Ini tambahan obatnya
-
+use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Models\Peminjaman;
 use App\Models\Agenda;
-use App\Models\Pengumuman;
 use App\Models\JadwalLab;
 use App\Models\JadwalJumsih;
 use App\Models\Barang;
 
 Route::get('/', function () {
+    if (Auth::check()) {
+        if (Auth::user()->role == 'admin') {
+            return redirect('/dashboard-admin');
+        }
+        return redirect('/dashboard-siswa');
+    }
     return view('index');
 })->name('login');
 
 Route::get('/register', function () {
+    if (Auth::check()) {
+        if (Auth::user()->role == 'admin') {
+            return redirect('/dashboard-admin');
+        }
+        return redirect('/dashboard-siswa');
+    }
     return view('register');
 });
 
@@ -32,10 +41,8 @@ Route::post('/logout', [UserController::class, 'logout']);
 Route::post('/agenda', [AgendaController::class, 'store']);
 Route::post('/agenda/delete/{agenda_id}', [AgendaController::class, 'destroy'])->name('agenda_delete');
 
-Route::post('/pengumuman', [PengumumanController::class, 'store']);
-Route::post('/pengumuman/delete/{id}', [PengumumanController::class, 'destroy'])->name('pengumuman_delete');
-
 Route::post('/barang', [BarangController::class, 'store']);
+Route::post('/barang/update/{id}', [BarangController::class, 'update']);
 Route::post('/barang/delete/{id}', [BarangController::class, 'destroy']);
 
 Route::post('/peminjaman', [PeminjamanController::class, 'store']);
@@ -53,7 +60,6 @@ Route::post('/jadwal-jumsih', [DashboardController::class, 'storeJumsih']);
 Route::post('/jadwal-jumsih/delete/{id}', [DashboardController::class, 'destroyJumsih']);
 
 Route::get('/dashboard-admin', function () {
-    /** @var \App\Models\User $user */
     $user = Auth::user();
     if ($user->role != 'admin') {
         return redirect('/dashboard-siswa');
@@ -61,7 +67,6 @@ Route::get('/dashboard-admin', function () {
 
     return view('dashboard-admin', [
         'agendas' => Agenda::all(),
-        'pengumumans' => Pengumuman::all(),
         'jadwal_labs' => JadwalLab::all(),
         'jadwal_jumsihs' => JadwalJumsih::all(),
         'peminjamansUtama' => Peminjaman::with(['user', 'barang'])->whereIn('status', ['Dipinjam', 'Dipakai', 'Dikembalikan', 'Habis/Selesai', 'Dikembalikan/Selesai', 'Telat'])->latest()->get(),
@@ -72,9 +77,7 @@ Route::get('/dashboard-admin', function () {
     ]);
 })->middleware('auth');
 
-
 Route::get('/dashboard-siswa', function () {
-    /** @var \App\Models\User $user */
     $user = Auth::user(); 
 
     if ($user->role != 'siswa') {
@@ -83,7 +86,6 @@ Route::get('/dashboard-siswa', function () {
 
     return view('dashboard-siswa', [
         'agendas' => Agenda::all(),
-        'pengumumans' => Pengumuman::all(),
         'jadwal_labs' => JadwalLab::all(),
         'jadwal_jumsihs' => JadwalJumsih::all(),
         'peminjamans' => Peminjaman::with('barang')->where('user_id', $user->id)->latest()->get()

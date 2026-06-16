@@ -1,4 +1,3 @@
-// ─── 1. SET TANGGAL TOPBAR ───
 const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
 const now = new Date();
@@ -7,7 +6,6 @@ if (topbarDateEl) {
     topbarDateEl.textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
 }
 
-// ─── 2. LOGIC SWITCH PAGE (NAVIGASI MENU) ───
 const pages = {
     dashboard: 'Dashboard',
     agenda: 'Agenda Kegiatan',
@@ -45,7 +43,6 @@ document.querySelectorAll('.nav-item[data-page]').forEach(item => {
     item.addEventListener('click', () => switchPage(item.dataset.page));
 });
 
-// ─── 3. LOGIC PETA (AUTO-AIM & DRAG MOUSE) ───
 const wadahPeta = document.getElementById('peta-wadah');
 const kontenPeta = document.getElementById('peta-konten');
 let isDown = false;
@@ -106,7 +103,6 @@ if (wadahPeta) {
     });
 }
 
-// ─── 4. LOGIC MODAL EDIT USER ───
 function editUser(id, name, email, role, status) {
     const modal = document.getElementById('modalEditPengguna');
     const form = document.getElementById('formEditPengguna');
@@ -122,7 +118,6 @@ function editUser(id, name, email, role, status) {
     }
 }
 
-// ─── 5. LOGIC DROPDOWN LONCENG (UDAH DIRESMIKAN DI SINI) ───
 document.addEventListener("DOMContentLoaded", function() {
     const btnAdmin = document.getElementById('btn-history-admin');
     const btnSiswa = document.getElementById('btn-bell-siswa');
@@ -139,22 +134,18 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
-    // Pasang klik ke tombol Admin (jika terdeteksi)
     if (btnAdmin) {
         btnAdmin.addEventListener('click', toggleDropdown);
     }
 
-    // Pasang klik ke tombol Siswa (jika terdeteksi)
     if (btnSiswa) {
         btnSiswa.addEventListener('click', toggleDropdown);
     }
 
-    // Klik luar otomatis nutup
     document.addEventListener('click', function() {
         if (dropdown) dropdown.style.display = 'none';
     });
 
-    // Cegah nutup kalau diklik dalem rekamannya
     if (dropdown) {
         dropdown.addEventListener('click', function(e) {
             e.stopPropagation();
@@ -162,6 +153,11 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 });
 
-
-
-
+function editDataBarang(id, nama, merek, stok, tipe) {
+    document.getElementById('formEditBarang').action = '/barang/update/' + id;
+    document.getElementById('edit_nama_barang').value = nama;
+    document.getElementById('edit_merek_barang').value = merek;
+    document.getElementById('edit_stok_barang').value = stok;
+    document.getElementById('edit_tipe_barang').value = tipe;
+    document.getElementById('modalEditBarang').style.display = 'flex';
+}

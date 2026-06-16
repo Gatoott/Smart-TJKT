@@ -101,10 +101,6 @@
         <i class='bx bx-map nav-icon'></i>
         <span class="nav-txt">Peta Sekolah</span>
       </div>
-      <div class="nav-item" data-page="pengumuman">
-        <i class='bx bx-announcement nav-icon'></i>
-        <span class="nav-txt">Pengumuman</span>
-      </div>
     </div>
     <div class="nav-section">
       <div class="nav-label">Sistem</div>
@@ -145,17 +141,17 @@
 
       <div class="topbar-btn" id="btn-history-admin" style="position: relative; cursor: pointer;">
         <i class='bx bx-history' style="font-size: 20px;"></i>
-
+        
         @if($peminjamansLog->count() > 0)
             <div class="topbar-notif"></div>
         @endif
-
+        
         <div id="history-dropdown" style="display: none; position: absolute; top: 45px; right: 0; background: #1e1e2f; border: 1px solid var(--border); width: 340px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); padding: 12px; z-index: 9999; text-align: left;">
           <ul style="list-style: none; padding: 0; margin: 8px 0 0 0; font-size: 11.5px; display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto;">
              @forelse($peminjamansLog->take(6) as $log)
                  <li style="color: var(--text-1); border-bottom: 1px solid rgba(255,255,255,0.02); padding-bottom: 6px; line-height: 1.4;">
-                    <span style="color: var(--accent);">[{{ $log->user->name ?? 'Admin Sistem' }}]</span>
-
+                    <span style="color: var(--accent);">[{{ $log->user->name ?? 'Admin Sistem' }}]</span> 
+                    
                     @if($log->status == 'Dipinjam')
                         mengajukan pinjaman alat <b style="color: var(--amber);">{{ $log->alat }}</b>
                     @elseif($log->status == 'Dipakai')
@@ -164,16 +160,16 @@
                         berhasil mengembalikan <b style="color: var(--green);">{{ $log->alat }}</b>
                     @elseif(in_array($log->status, ['Habis/Selesai', 'Dikembalikan/Selesai']))
                         telah selesai menggunakan <b style="color: var(--blue);">{{ $log->alat }}</b>
-                    @elseif(in_array($log->status, ['Agenda', 'Jadwal Lab', 'Jumsih', 'Pengumuman']))
+                    @elseif(in_array($log->status, ['Agenda', 'Jadwal Lab', 'Jumsih']))
                         menambahkan data baru: <b style="color: var(--purple);">{{ $log->alat }}</b>
-                    @elseif(in_array($log->status, ['User Baru', 'Edit User']))
-                        memodifikasi data pengguna: <b style="color: var(--accent);">{{ $log->alat }}</b>
-                    @elseif(str_contains($log->status, 'Hapus'))
+                    @elseif(in_array($log->status, ['User Baru', 'Edit User', 'Edit Data']))
+                        memodifikasi data: <b style="color: var(--accent);">{{ $log->alat }}</b>
+                    @elseif(str_contains($log->status, 'Hapus') || $log->status == 'Hapus Data')
                         menghapus data: <b style="color: var(--red);">{{ $log->alat }}</b>
                     @else
                         melakukan aktivitas: <b>{{ $log->alat }}</b>
                     @endif
-
+                    
                     <div style="font-size: 9.5px; color: var(--text-3); margin-top: 2px;">{{ $log->updated_at->diffForHumans() }}</div>
                  </li>
              @empty
@@ -202,7 +198,7 @@
         <div class="stat-card amber">
           <div class="stat-icon-wrap"><i class='bx bx-package'></i></div>
           <div class="stat-num">{{ collect($peminjamansUtama ?? [])->whereIn('status', ['Dipinjam', 'Dipakai'])->count() }}</div>
-          <div class="stat-lbl">Peminjaman/Pemakaian Aktif</div>
+          <div class="stat-lbl">Peminjaman Aktif</div>
           <div class="stat-trend down"><i class='bx bx-info-circle'></i> Sedang aktif di siswa</div>
         </div>
         <div class="stat-card green">
@@ -212,10 +208,10 @@
           <div class="stat-trend up"><i class='bx bx-check-circle'></i> Lab 1,2,3,4,5,7,8,9,MIPA</div>
         </div>
         <div class="stat-card purple">
-          <div class="stat-icon-wrap"><i class='bx bx-megaphone'></i></div>
-          <div class="stat-num">{{ count($pengumumans ?? []) }}</div>
-          <div class="stat-lbl">Pengumuman</div>
-          <div class="stat-trend up"><i class='bx bx-check-circle'></i> Rilis ke siswa</div>
+          <div class="stat-icon-wrap"><i class='bx bx-box'></i></div>
+          <div class="stat-num">{{ count($barangs ?? []) }}</div>
+          <div class="stat-lbl">Total Barang</div>
+          <div class="stat-trend up"><i class='bx bx-check-circle'></i> Inventaris & Habis Pakai</div>
         </div>
       </div>
 
@@ -227,7 +223,7 @@
               <canvas id="grafikPeminjaman"></canvas>
           </div>
       </div>
-
+      
       <div class="bot-row" style="margin-top: 20px;">
         <div class="card">
           <div class="card-head">
@@ -298,6 +294,9 @@
                 <td style="font-weight: bold; color: {{ $brg->stok > 0 ? 'var(--green)' : 'var(--red)' }};">{{ $brg->stok }}</td>
                 <td>
                   <div class="aksi">
+                      <button type="button" onclick="editDataBarang({{ $brg->id }}, '{{ addslashes($brg->nama_barang) }}', '{{ addslashes($brg->merek) }}', {{ $brg->stok }}, '{{ $brg->tipe_barang }}')" class="btn-primary" style="background-color: #f59e0b; padding: 5px 10px; font-size: 12px; margin-right: 5px;" title="Edit Data">
+                          <i class='bx bx-edit'></i>
+                      </button>
                       <form action="/barang/delete/{{ $brg->id }}" method="post" style="display:inline;" onsubmit="return confirm('Hapus barang ini?');">
                         @csrf
                         <button type="submit" class="btn-primary" style="background-color: #ef4444; padding: 5px 10px; font-size: 12px;" title="Hapus">
@@ -314,6 +313,7 @@
         </table>
       </div>
     </div>
+
     <div class="page" id="page-agenda">
       <div class="page-header">
         <div>
@@ -380,16 +380,68 @@
           <div class="page-sub">Manajemen jadwal penggunaan laboratorium komputer</div>
         </div>
       </div>
+      
+      <style>
+        .lab-grid-custom {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .lab-card-custom {
+            background: #252538; 
+            padding: 20px 10px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #33334b;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .lab-card-custom:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border-color: #6366f1;
+        }
+        .lab-icon-custom {
+            font-size: 32px;
+            color: #6366f1;
+            margin-bottom: 12px;
+            background: rgba(99, 102, 241, 0.1);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lab-name-custom {
+            font-weight: 700;
+            font-size: 15px;
+            color: #e8ecff;
+            margin-bottom: 8px;
+        }
+        .lab-status-custom {
+            font-size: 11px;
+            font-weight: 700;
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+      </style>
 
-      <div class="lab-grid">
-        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 1</div><div class="lab-status free">Tersedia</div></div>
-        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 2</div><div class="lab-status free">Tersedia</div></div>
-        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 3</div><div class="lab-status free">Tersedia</div></div>
-        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 4</div><div class="lab-status free">Tersedia</div></div>
-        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 5</div><div class="lab-status free">Tersedia</div></div>
-        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 7</div><div class="lab-status free">Tersedia</div></div>
-        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 8</div><div class="lab-status free">Tersedia</div></div>
-        <div class="lab-card"><div class="lab-icon"><i class='bx bx-desktop'></i></div><div class="lab-name">Lab 9</div><div class="lab-status free">Tersedia</div></div>
+      <div class="lab-grid-custom">
+        <div class="lab-card-custom"><div class="lab-icon-custom"><i class='bx bx-desktop'></i></div><div class="lab-name-custom">Lab 1</div><div class="lab-status-custom">Tersedia</div></div>
+        <div class="lab-card-custom"><div class="lab-icon-custom"><i class='bx bx-desktop'></i></div><div class="lab-name-custom">Lab 2</div><div class="lab-status-custom">Tersedia</div></div>
+        <div class="lab-card-custom"><div class="lab-icon-custom"><i class='bx bx-desktop'></i></div><div class="lab-name-custom">Lab 3</div><div class="lab-status-custom">Tersedia</div></div>
+        <div class="lab-card-custom"><div class="lab-icon-custom"><i class='bx bx-desktop'></i></div><div class="lab-name-custom">Lab 4</div><div class="lab-status-custom">Tersedia</div></div>
+        <div class="lab-card-custom"><div class="lab-icon-custom"><i class='bx bx-desktop'></i></div><div class="lab-name-custom">Lab 5</div><div class="lab-status-custom">Tersedia</div></div>
+        <div class="lab-card-custom"><div class="lab-icon-custom"><i class='bx bx-desktop'></i></div><div class="lab-name-custom">Lab 7</div><div class="lab-status-custom">Tersedia</div></div>
+        <div class="lab-card-custom"><div class="lab-icon-custom"><i class='bx bx-desktop'></i></div><div class="lab-name-custom">Lab 8</div><div class="lab-status-custom">Tersedia</div></div>
+        <div class="lab-card-custom"><div class="lab-icon-custom"><i class='bx bx-desktop'></i></div><div class="lab-name-custom">Lab 9</div><div class="lab-status-custom">Tersedia</div></div>
       </div>
 
       <form action="/jadwal-lab" method="POST" class="form-card" style="margin-top:18px">
@@ -471,7 +523,7 @@
           <div class="page-sub">Jadwal kebersihan Jumat bersih Lab TJKT</div>
         </div>
       </div>
-
+      
       <form action="/jadwal-jumsih" method="POST" class="form-card">
         @csrf
         <div class="card-title" style="margin-bottom:16px">Tambah Jadwal Piket</div>
@@ -488,7 +540,7 @@
               <option value="Lab 3">Lab 3</option><option value="Lab 4">Lab 4</option>
               <option value="Lab 5">Lab 5</option><option value="Lab 7">Lab 7</option>
               <option value="Lab 8">Lab 8</option>
-              <option value="Lab 9">Lab 9</option>
+              <option value="Lab 9">Lab 9</option> 
             </select>
           </div>
           <div class="form-group full">
@@ -555,13 +607,13 @@
                 @endforeach
             </select>
           </div>
-
+          
           <div class="form-group full"><label class="form-label">Pilih Alat/Barang</label>
             <select name="barang_id" class="form-input" required>
               <option value="" disabled selected>Pilih Barang (Pastikan stok tersedia)...</option>
               @foreach($barangs ?? [] as $brg)
                 <option value="{{ $brg->id }}" {{ $brg->stok < 1 ? 'disabled' : '' }}>
-                   {{ $brg->nama_barang }} {{ $brg->merek ? '('.$brg->merek.')' : '' }} - Stok: {{ $brg->stok }}
+                   {{ $brg->nama_barang }} {{ $brg->merek ? '('.$brg->merek.')' : '' }} - Stok: {{ $brg->stok }} 
                    [{{ $brg->tipe_barang == 'reusable' ? 'Bisa Dipinjam' : 'Sekali Pakai' }}]
                 </option>
               @endforeach
@@ -626,6 +678,7 @@
         </table>
       </div>
     </div>
+
     <div class="page" id="page-peta">
       <div class="page-header">
         <div>
@@ -658,57 +711,6 @@
             <span class="room-tag p" style="cursor: pointer;" onclick="goToRoom(66, 16)">Ruang Guru</span>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="page" id="page-pengumuman">
-      <div class="page-header">
-        <div>
-          <div class="page-title">Pengumuman Sekolah</div>
-          <div class="page-sub">Buat dan kelola pengumuman kegiatan</div>
-        </div>
-      </div>
-      <div class="form-card">
-        <div class="card-title" style="margin-bottom:16px">Buat Pengumuman</div>
-        <form action="/pengumuman" method="post">
-          @csrf
-          <div class="form-grid">
-            <div class="form-group full"><label class="form-label">Judul Pengumuman</label><input name="judul" class="form-input" type="text" placeholder="Judul pengumuman..." required></div>
-            <div class="form-group full"><label class="form-label">Isi Pengumuman</label><textarea name="isi" class="form-input" placeholder="Tulis isi pengumuman di sini..." required></textarea></div>
-          </div>
-          <div style="margin-top:14px"><button type="submit" class="btn-primary"><i class='bx bx-send'></i> Broadcast Pengumuman</button></div>
-        </form>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr><th>No</th><th>Judul</th><th>Isi Pengumuman</th><th>Tanggal Rilis</th><th>Aksi</th></tr>
-          </thead>
-          <tbody>
-            @forelse ($pengumumans ?? [] as $pengumuman)
-              <tr>
-                <td>{{ $loop->iteration }}</td>
-                <td style="font-weight: 600; color: var(--text-1);">{{ $pengumuman->judul }}</td>
-                <td>{{ $pengumuman->isi }}</td>
-                <td>{{ \Carbon\Carbon::parse($pengumuman->created_at)->format('d M Y') }}</td>
-                <td>
-                  <div class="aksi">
-                      <form action="{{ route('pengumuman_delete', $pengumuman->id) }}" method="post" style="display:inline;" onsubmit="return confirm('Hapus pengumuman ini?');">
-                        @csrf
-                        <button type="submit" class="btn-primary" style="background-color: #ef4444; padding: 5px 10px; font-size: 12px;" title="Hapus">
-                          <i class='bx bx-trash'></i>
-                        </button>
-                      </form>
-                    </div>
-                </td>
-              </tr>
-            @empty
-              <tr>
-                <td colspan="5"><div class="empty-state"><i class='bx bx-megaphone'></i><p>Belum ada pengumuman</p></div></td>
-              </tr>
-            @endforelse
-          </tbody>
-        </table>
       </div>
     </div>
 
@@ -759,7 +761,7 @@
       </div>
       <div class="form-card">
         <div class="card-title" style="margin-bottom:16px">Tambah Pengguna Baru</div>
-
+        
         <form action="/pengguna" method="POST">
           @csrf
           <div class="form-grid">
@@ -800,7 +802,7 @@
                 <td>{{ $user->email }}</td>
                 <td style="text-transform: capitalize;">{{ $user->role }}</td>
                 <td>
-                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;
+                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; 
                         background-color: {{ $user->status_akun == 'aktif' ? 'rgba(34, 197, 94, 0.2)' : ($user->status_akun == 'pending' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(239, 68, 68, 0.2)') }};
                         color: {{ $user->status_akun == 'aktif' ? '#16a34a' : ($user->status_akun == 'pending' ? '#f59e0b' : '#dc2626') }};">
                         {{ strtoupper($user->status_akun ?? 'AKTIF') }}
@@ -808,7 +810,7 @@
                 </td>
                 <td>
                   <div class="aksi">
-
+                    
                     @if($user->status_akun == 'pending')
                         <form action="/pengguna/approve/{{ $user->id }}" method="POST" style="display:inline;">
                             @csrf
@@ -818,13 +820,13 @@
                         </form>
                     @endif
 
-                    <button type="button" onclick="editUser({{ $user->id }}, '{{ $user->name }}', '{{ $user->email }}', '{{ $user->role }}', '{{ $user->status_akun ?? 'aktif' }}')"
+                    <button type="button" onclick="editUser({{ $user->id }}, '{{ addslashes($user->name) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ $user->status_akun ?? 'aktif' }}')" 
                             class="btn-primary" style="background-color: #f59e0b; padding: 5px 10px; font-size: 12px;" title="Edit Pengguna">
                         <i class='bx bx-edit'></i>
                     </button>
 
                     @if(auth()->id() != $user->id)
-                      <form action="/pengguna/delete/{{ $user->id }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin mau hapus user {{ $user->name }}?');">
+                      <form action="/pengguna/delete/{{ $user->id }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin mau hapus user?');">
                           @csrf
                           <button type="submit" class="btn-primary" style="background-color: #ef4444; padding: 5px 10px; font-size: 12px;" title="Hapus Pengguna">
                               <i class='bx bx-trash'></i>
@@ -866,14 +868,14 @@
   <div id="modalEditPengguna" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
         <div class="form-card" style="width: 100%; max-width: 450px; position: relative;">
             <div class="card-title" style="margin-bottom:15px; font-size: 16px;">Edit Data Pengguna</div>
-
+            
             <form id="formEditPengguna" method="POST" action="">
                 @csrf
                 <div class="form-group" style="margin-bottom:12px;">
                     <label class="form-label">Nama Lengkap</label>
                     <input type="text" id="edit_name" name="name" class="form-input" required>
                 </div>
-
+                
                 <div class="form-group" style="margin-bottom:12px;">
                     <label class="form-label">Email</label>
                     <input type="email" id="edit_email" name="email" class="form-input" required>
@@ -908,6 +910,43 @@
             </form>
         </div>
   </div>
+
+  <div id="modalEditBarang" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
+      <div class="form-card" style="width: 100%; max-width: 450px; position: relative;">
+          <div class="card-title" style="margin-bottom:15px; font-size: 16px;">Update Data Barang</div>
+          <form id="formEditBarang" method="POST" action="">
+              @csrf
+              <div class="form-group full" style="margin-bottom:12px;">
+                  <label class="form-label">Nama Barang/Alat</label>
+                  <input type="text" id="edit_nama_barang" name="nama_barang" class="form-input" required>
+              </div>
+              
+              <div class="form-group" style="margin-bottom:12px;">
+                  <label class="form-label">Merek</label>
+                  <input type="text" id="edit_merek_barang" name="merek" class="form-input">
+              </div>
+
+              <div class="form-group" style="margin-bottom:12px;">
+                  <label class="form-label">Sisa Stok</label>
+                  <input type="number" id="edit_stok_barang" name="stok" class="form-input" min="0" required>
+              </div>
+
+              <div class="form-group full" style="margin-bottom:24px;">
+                  <label class="form-label">Tipe Barang</label>
+                  <select name="tipe_barang" id="edit_tipe_barang" class="form-input" required>
+                      <option value="reusable">Alat Awet (Bisa dipinjam)</option>
+                      <option value="consumable">Habis Pakai (Sekali pakai)</option>
+                  </select>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:10px;">
+                  <button type="button" onclick="document.getElementById('modalEditBarang').style.display='none'" class="btn-primary" style="background:#4b5563; padding: 8px 16px;">Batal</button>
+                  <button type="submit" class="btn-primary" style="padding: 8px 16px;">Simpan Perubahan</button>
+              </div>
+          </form>
+      </div>
+  </div>
+
 </main>
 
 <script src="{{ asset('js/script.js') }}"></script>

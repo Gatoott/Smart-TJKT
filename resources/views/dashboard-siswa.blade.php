@@ -64,9 +64,6 @@
         <div class="nav-item" data-page="peta">
           <i class='bx bx-map-pin nav-icon'></i><span class="nav-txt">Peta Sekolah</span>
         </div>
-        <div class="nav-item" data-page="pengumuman">
-          <i class='bx bx-bell nav-icon'></i><span class="nav-txt">Pengumuman</span>
-        </div>
       </div>
     </nav>
 
@@ -337,29 +334,6 @@
         </div>
       </div>
     </div>
-
-      <div class="page" id="page-pengumuman">
-        <div class="page-header">
-          <div>
-            <div class="page-title">Papan Pengumuman</div>
-            <div class="page-sub">Informasi maklumat, berita, serta instruksi resmi pihak sekolah.</div>
-          </div>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          @forelse ($pengumumans ?? [] as $pengumuman)
-            <div class="peng-item">
-              <div class="peng-title">{{ $pengumuman->judul }}</div>
-              <div class="peng-body">{{ $pengumuman->isi }}</div>
-              <div class="peng-meta">
-                <i class='bx bx-time'></i> {{ \Carbon\Carbon::parse($pengumuman->created_at)->format('d M Y - H:i') }} WIB 
-                <span style="margin-left: 10px; color: var(--accent);">By: Admin Penyiaran</span>
-              </div>
-            </div>
-          @empty
-            <div class="card"><div class="empty-state"><i class='bx bx-bell-off'></i><p>Saat ini tidak ada info pengumuman baru.</p></div></div>
-          @endforelse
-        </div>
-      </div>
 
     </div>
   </main>

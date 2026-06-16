@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
-use App\Models\Peminjaman;
+use App\Models\Peminjaman; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -45,24 +45,31 @@ class BarangController extends Controller
         if(!$user || $user->role != 'admin') { return redirect('/'); }
 
         $request->validate([
+            'nama_barang' => 'required',
             'stok' => 'required|numeric|min:0',
+            'tipe_barang' => 'required|in:reusable,consumable',
         ]);
 
         $barang = Barang::findOrFail($id);
-        $stokLama = $barang->stok;
-
-        $barang->update(['stok' => $request->stok]);
+        $namaLama = $barang->nama_barang;
+        
+        $barang->update([
+            'nama_barang' => $request->nama_barang,
+            'merek' => $request->merek,
+            'stok' => $request->stok,
+            'tipe_barang' => $request->tipe_barang,
+        ]);
 
         Peminjaman::create([
             'user_id' => $user->id,
             'barang_id' => null,
-            'alat' => 'Update Stok ' . $barang->nama_barang . ': ' . $stokLama . ' -> ' . $request->stok,
+            'alat' => 'Update Data Barang: ' . $namaLama,
             'tanggal_pinjam' => now(),
             'tanggal_kembali' => now(),
             'status' => 'Edit Data'
         ]);
 
-        return back()->with('success', 'Stok ' . $barang->nama_barang . ' berhasil diupdate!');
+        return back()->with('success', 'Data ' . $request->nama_barang . ' berhasil diupdate!');
     }
 
     public function destroy(string $id)

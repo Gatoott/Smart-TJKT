@@ -4,12 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Agenda;
 use App\Models\Peminjaman;
-use App\Models\Pengumuman;
 use App\Models\JadwalLab;
 use App\Models\JadwalJumsih;
 use App\Models\Notifikasi;
-use App\Models\User;
-use App\Models\Barang; 
+use App\Models\User; 
+use App\Models\Barang;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\PeminjamanExport;
@@ -19,34 +18,32 @@ use Illuminate\Support\Facades\Auth;
 class DashboardController extends Controller
 {
     public function index() {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
         if(!$user){ return view('index'); }
 
-        $pengumumans = Pengumuman::all();
         $agendas = Agenda::all();
         $jadwal_labs = JadwalLab::all();
         $jadwal_jumsihs = JadwalJumsih::all();
         $barangs = Barang::all();
-
-        $users = User::latest()->get();
+        
+        $users = User::latest()->get(); 
         $dataSiswa = User::where('role', 'siswa')->get();
 
         if ($user->role == 'admin') {
             $peminjamansUtama = Peminjaman::with(['user', 'barang'])
                                 ->whereIn('status', ['Dipinjam', 'Dipakai', 'Dikembalikan', 'Habis/Selesai', 'Dikembalikan/Selesai', 'Telat'])
                                 ->latest()->get();
-
+            
             $peminjamansLog = Peminjaman::with('user')->latest()->get();
 
-            return view('dashboard-admin', compact('agendas', 'pengumumans', 'peminjamansUtama', 'peminjamansLog', 'jadwal_labs', 'jadwal_jumsihs', 'users', 'dataSiswa', 'barangs'));
+            return view('dashboard-admin', compact('agendas', 'peminjamansUtama', 'peminjamansLog', 'jadwal_labs', 'jadwal_jumsihs', 'users', 'dataSiswa', 'barangs'));
         }
 
         if ($user->role == 'siswa') {
             $peminjamans = Peminjaman::with('barang')->where('user_id', $user->id)->latest()->get();
             $notifikasis = Notifikasi::where('user_id', $user->id)->latest()->get();
 
-            return view('dashboard-siswa', compact('agendas', 'pengumumans', 'peminjamans', 'jadwal_labs', 'jadwal_jumsihs', 'notifikasis'));
+            return view('dashboard-siswa', compact('agendas', 'peminjamans', 'jadwal_labs', 'jadwal_jumsihs', 'notifikasis'));
         }
 
         return view('index');
@@ -74,8 +71,8 @@ class DashboardController extends Controller
 
     public function destroyLab(string $id) {
         $jadwal = JadwalLab::findOrFail($id);
-        $namaLab = 'Jadwal ' . $jadwal->nama_lab;
-
+        $namaLab = 'Jadwal ' . $jadwal->nama_lab; 
+        
         $jadwal->delete();
 
         Peminjaman::create([
@@ -112,7 +109,7 @@ class DashboardController extends Controller
     public function destroyJumsih(string $id) {
         $jumsih = JadwalJumsih::findOrFail($id);
         $namaJumsih = 'Piket Jumsih ' . $jumsih->nama_lab;
-
+        
         $jumsih->delete();
 
         Peminjaman::create([
@@ -132,10 +129,10 @@ class DashboardController extends Controller
         $peminjamans = Peminjaman::with(['user', 'barang'])
                         ->whereIn('status', ['Dipinjam', 'Dipakai', 'Dikembalikan', 'Habis/Selesai', 'Dikembalikan/Selesai', 'Telat'])
                         ->latest()->get();
-
+                        
         $pdf = Pdf::loadView('pdf.laporan-peminjaman', compact('peminjamans'));
-
-        return $pdf->stream();
+        
+        return $pdf->stream(); 
     }
 
     public function exportExcel()
